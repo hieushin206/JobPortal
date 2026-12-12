@@ -10,5 +10,5 @@ namespace BLL;
 
 public interface IPingBusiness
 {
-    PingResponse Ping();
+    Task<PingResponse> PingAsync();
 }

@@ -49,7 +49,7 @@ try
             };
         });
 
-    builder.Services.AddBusinessLayer();
+    builder.Services.AddBusinessLayer(config.GetConnectionString("DefaultConnection"));
 
     // ---------- Swagger / OpenAPI ----------
     builder.Services.AddEndpointsApiExplorer();

@@ -4,7 +4,7 @@ using Model;
 
 namespace API.Controllers;
 
-/// <summary>Kiểm tra ứng dụng đang chạy qua đủ ba tầng.</summary>
+/// <summary>Kiểm tra ứng dụng đang chạy qua đủ ba tầng và kết nối được SQL Server.</summary>
 [ApiController]
 [Route("api/[controller]")]
 public class PingController : ControllerBase
@@ -18,16 +18,15 @@ public class PingController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>Trả về thời gian máy chủ và danh sách các tầng mà yêu cầu đã đi qua.</summary>
-    /// <response code="200">Ứng dụng đang chạy bình thường.</response>
+    /// <summary>Trả về thời gian máy chủ, các tầng đã đi qua và thông tin database.</summary>
+    /// <response code="200">Ứng dụng và cơ sở dữ liệu đang hoạt động.</response>
     [HttpGet]
     [ProducesResponseType(typeof(PingResponse), StatusCodes.Status200OK)]
-    public IActionResult Get()
+    public async Task<IActionResult> Get()
     {
-        var result = _ping.Ping();
+        var result = await _ping.PingAsync();
         result.Layers.Add("API");
 
-        // Structured logging: {TenThamSo} là chỗ trống có tên, KHÔNG dùng $"..."
         _logger.LogInformation("Ping lúc {ServerTimeUtc}, đi qua {LayerCount} tầng",
             result.ServerTimeUtc, result.Layers.Count);
         _logger.LogInformation("Chi tiết kết quả {@Ping}", result);

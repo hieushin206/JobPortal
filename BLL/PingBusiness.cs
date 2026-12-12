@@ -15,16 +15,18 @@ public class PingBusiness : IPingBusiness
 
     public PingBusiness(IPingRepository repo)
     {
-        _repo = repo;   // DI tự truyền vào
+        _repo = repo;
     }
 
-    public PingResponse Ping()
+    public async Task<PingResponse> PingAsync()
     {
+        var db = await _repo.LayThongTinDatabaseAsync();
         return new PingResponse
         {
             Message = "JobPortal đang chạy",
             ServerTimeUtc = DateTime.UtcNow,
-            Layers = new List<string> { _repo.Hello(), "BLL" }
+            Layers = new List<string> { _repo.Hello(), "BLL" },
+            Database = db
         };
     }
 }

@@ -4,9 +4,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+using Model;
+
 namespace DAL;
 
 public interface IPingRepository
 {
     string Hello();
-}   
+    Task<DatabaseInfo> LayThongTinDatabaseAsync();
+}

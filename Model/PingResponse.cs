@@ -11,4 +11,5 @@ public class PingResponse
     public string Message { get; set; }
     public DateTime ServerTimeUtc { get; set; }
     public List<string> Layers { get; set; } = new();
+    public DatabaseInfo Database { get; set; }
 }

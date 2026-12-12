@@ -4,8 +4,7 @@
      sqlcmd -S DESKTOP-CB7M8CK\SQLEXPRESS -E -I -f 65001 -i Database\02_seed.sql
    Tai khoan demo (mat khau Admin: Admin@123, con lai: Password@123):
        admin / employer001 ... employer060 / applicant0001 ... applicant0800
-   Mat khau luu dang Base64 (yeu cau cua de tai). Luu y: Base64 chi la ma hoa, giai nguoc duoc.
-   Script chay lai nhieu lan khong loi: neu da co tai khoan admin thi bo qua.
+   Mat khau luu dang Base64 
    ===================================================================== */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;

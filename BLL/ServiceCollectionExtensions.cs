@@ -11,9 +11,9 @@ namespace BLL;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddBusinessLayer(this IServiceCollection services)
+    public static IServiceCollection AddBusinessLayer(this IServiceCollection services, string connectionString)
     {
-        services.AddDataLayer();   // BLL tự đăng ký tầng DAL bên dưới
+        services.AddDataLayer(connectionString);   // BLL đăng ký tầng DAL bên dưới
         services.AddScoped<IPingBusiness, PingBusiness>();
         return services;
     }
