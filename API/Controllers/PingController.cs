@@ -1,5 +1,6 @@
 ﻿using BLL;
 using Microsoft.AspNetCore.Mvc;
+using Model;
 
 namespace API.Controllers;
 
@@ -21,4 +22,5 @@ public class PingController : ControllerBase
         result.Layers.Add("API");
         return Ok(result);
     }
+
 }
