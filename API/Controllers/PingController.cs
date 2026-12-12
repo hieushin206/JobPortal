@@ -10,10 +10,12 @@ namespace API.Controllers;
 public class PingController : ControllerBase
 {
     private readonly IPingBusiness _ping;
+    private readonly ILogger<PingController> _logger;
 
-    public PingController(IPingBusiness ping)
+    public PingController(IPingBusiness ping, ILogger<PingController> logger)
     {
         _ping = ping;
+        _logger = logger;
     }
 
     /// <summary>Trả về thời gian máy chủ và danh sách các tầng mà yêu cầu đã đi qua.</summary>
@@ -24,6 +26,12 @@ public class PingController : ControllerBase
     {
         var result = _ping.Ping();
         result.Layers.Add("API");
+
+        // Structured logging: {TenThamSo} là chỗ trống có tên, KHÔNG dùng $"..."
+        _logger.LogInformation("Ping lúc {ServerTimeUtc}, đi qua {LayerCount} tầng",
+            result.ServerTimeUtc, result.Layers.Count);
+        _logger.LogInformation("Chi tiết kết quả {@Ping}", result);
+
         return Ok(result);
     }
 }
