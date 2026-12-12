@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Model;
 
+
 namespace API.Controllers;
 
 /// <summary>Kiểm tra ứng dụng đang chạy qua đủ ba tầng và kết nối được SQL Server.</summary>

@@ -9,5 +9,24 @@ namespace DAL.Helper;
 /// <summary>Tên Stored Procedure gom một chỗ, tránh gõ sai chuỗi rải rác.</summary>
 public static class StoredProcedures
 {
+    // Hệ thống
     public const string HeThongPing = "usp_he_thong_ping";
+
+    // nguoi_dung
+    public const string NguoiDungTao = "usp_nguoi_dung_tao";
+    public const string NguoiDungLayTheoDangNhap = "usp_nguoi_dung_lay_theo_dang_nhap";
+    public const string NguoiDungLayTheoEmail = "usp_nguoi_dung_lay_theo_email";
+    public const string NguoiDungLayTheoId = "usp_nguoi_dung_lay_theo_id";
+    public const string NguoiDungCapNhatHoSo = "usp_nguoi_dung_cap_nhat_ho_so";
+    public const string NguoiDungDoiMatKhau = "usp_nguoi_dung_doi_mat_khau";
+    public const string NguoiDungDatHoatDong = "usp_nguoi_dung_dat_hoat_dong";
+    public const string NguoiDungXoaMem = "usp_nguoi_dung_xoa_mem";
+    public const string NguoiDungTimKiem = "usp_nguoi_dung_tim_kiem";
+
+    // cong_ty
+    public const string CongTyTao = "usp_cong_ty_tao";
+    public const string CongTyCapNhat = "usp_cong_ty_cap_nhat";
+    public const string CongTyLayTheoId = "usp_cong_ty_lay_theo_id";
+    public const string CongTyXoaMem = "usp_cong_ty_xoa_mem";
+    public const string CongTyTimKiem = "usp_cong_ty_tim_kiem";
 }

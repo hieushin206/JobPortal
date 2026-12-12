@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using DAL.Helper;
+﻿using DAL.Helper;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DAL;
@@ -15,7 +9,10 @@ public static class ServiceCollectionExtensions
     {
         // Singleton: factory không giữ trạng thái, chỉ giữ chuỗi kết nối
         services.AddSingleton<IDbConnectionFactory>(new DbConnectionFactory(connectionString));
+
         services.AddScoped<IPingRepository, PingRepository>();
+        services.AddScoped<INguoiDungRepository, NguoiDungRepository>();
+        services.AddScoped<ICongTyRepository, CongTyRepository>();
         return services;
     }
 }
