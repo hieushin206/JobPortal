@@ -1,18 +1,4 @@
-/* =====================================================================
-   JobPortal - Stored Procedure cho tang DAL
-   Chay SAU 01_schema.sql va 02_seed.sql:
-     sqlcmd -S DESKTOP-CB7M8CK\SQLEXPRESS -E -I -f 65001 -i Database\03_stored_procedures.sql
-   Dung CREATE OR ALTER nen chay lai nhieu lan an toan (SQL Server 2016 SP1 tro len).
 
-   Quy uoc
-     - Ten procedure: usp_<doi_tuong>_<hanh_dong>, tieng Viet khong dau
-     - Ten tham so: trung ten cot, them tien to @
-     - Procedure cap nhat/xoa tra ve so dong bi anh huong (SELECT @@ROWCOUNT AS so_dong),
-       vi SET NOCOUNT ON lam ExecuteAsync cua Dapper tra -1
-     - Procedure tim kiem tra 2 result set: (1) tong so ban ghi BIGINT, (2) du lieu cua trang
-     - Bo loc tuy chon: tham so NULL = bo qua dieu kien do
-     - @tu_khoa da duoc C# escape (% _ [ \) va boc dau %, dung kem ESCAPE '\'
-   ===================================================================== */
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
@@ -257,6 +243,196 @@ BEGIN
       AND (@tu_khoa IS NULL OR ten_cong_ty LIKE @tu_khoa ESCAPE '\' OR dia_chi LIKE @tu_khoa ESCAPE '\')
       AND (@ma_chu_so_huu IS NULL OR ma_chu_so_huu = @ma_chu_so_huu)
     ORDER BY ngay_tao DESC, ma_cong_ty
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY
+    OPTION (RECOMPILE);
+END
+GO
+
+/* =====================================================================
+   TIN_TUYEN_DUNG
+   ===================================================================== */
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_tao
+    @ma_tin          VARCHAR(50),
+    @ma_cong_ty      VARCHAR(50),
+    @ma_nguoi_tao    VARCHAR(50),
+    @tieu_de         NVARCHAR(200),
+    @mo_ta           NVARCHAR(MAX),
+    @yeu_cau         NVARCHAR(MAX)  = NULL,
+    @ky_nang         NVARCHAR(500)  = NULL,
+    @dia_diem        NVARCHAR(150)  = NULL,
+    @loai_hinh       NVARCHAR(50)   = NULL,
+    @luong_toi_thieu DECIMAL(18,2)  = NULL,
+    @luong_toi_da    DECIMAL(18,2)  = NULL,
+    @trang_thai      VARCHAR(20),
+    @han_nop         DATETIME2(3)   = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    -- ly_do_tu_choi, ngay_dang de NULL; da_xoa, ngay_tao, ngay_cap_nhat dung gia tri mac dinh
+    INSERT INTO dbo.tin_tuyen_dung (ma_tin, ma_cong_ty, ma_nguoi_tao, tieu_de, mo_ta, yeu_cau, ky_nang,
+                                    dia_diem, loai_hinh, luong_toi_thieu, luong_toi_da, trang_thai, han_nop)
+    VALUES (@ma_tin, @ma_cong_ty, @ma_nguoi_tao, @tieu_de, @mo_ta, @yeu_cau, @ky_nang,
+            @dia_diem, @loai_hinh, @luong_toi_thieu, @luong_toi_da, @trang_thai, @han_nop);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_cap_nhat
+    @ma_tin          VARCHAR(50),
+    @ma_cong_ty      VARCHAR(50),
+    @tieu_de         NVARCHAR(200),
+    @mo_ta           NVARCHAR(MAX),
+    @yeu_cau         NVARCHAR(MAX)  = NULL,
+    @ky_nang         NVARCHAR(500)  = NULL,
+    @dia_diem        NVARCHAR(150)  = NULL,
+    @loai_hinh       NVARCHAR(50)   = NULL,
+    @luong_toi_thieu DECIMAL(18,2)  = NULL,
+    @luong_toi_da    DECIMAL(18,2)  = NULL,
+    @han_nop         DATETIME2(3)   = NULL,
+    @trang_thai      VARCHAR(20)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.tin_tuyen_dung
+    SET ma_cong_ty = @ma_cong_ty, tieu_de = @tieu_de, mo_ta = @mo_ta, yeu_cau = @yeu_cau,
+        ky_nang = @ky_nang, dia_diem = @dia_diem, loai_hinh = @loai_hinh,
+        luong_toi_thieu = @luong_toi_thieu, luong_toi_da = @luong_toi_da,
+        han_nop = @han_nop, trang_thai = @trang_thai, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_tin = @ma_tin AND da_xoa = 0;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_lay_theo_id
+    @ma_tin VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT t.ma_tin, t.ma_cong_ty, c.ten_cong_ty, t.ma_nguoi_tao, t.tieu_de, t.mo_ta, t.yeu_cau, t.ky_nang,
+           t.dia_diem, t.loai_hinh, t.luong_toi_thieu, t.luong_toi_da, t.trang_thai, t.ly_do_tu_choi,
+           t.han_nop, t.ngay_tao, t.ngay_cap_nhat, t.ngay_dang
+    FROM dbo.tin_tuyen_dung t
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.ma_tin = @ma_tin AND t.da_xoa = 0;
+END
+GO
+
+/* Doi trang thai tin. Khi duyet (Published) thi ghi ngay_dang. Quy tac chuyen buoc do BLL kiem tra. */
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_dat_trang_thai
+    @ma_tin        VARCHAR(50),
+    @trang_thai    VARCHAR(20),
+    @ly_do_tu_choi NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.tin_tuyen_dung
+    SET trang_thai = @trang_thai,
+        ly_do_tu_choi = @ly_do_tu_choi,
+        ngay_dang = CASE WHEN @trang_thai = 'Published' THEN SYSUTCDATETIME() ELSE ngay_dang END,
+        ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_tin = @ma_tin AND da_xoa = 0;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_xoa_mem
+    @ma_tin VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.tin_tuyen_dung SET da_xoa = 1, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_tin = @ma_tin AND da_xoa = 0;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO
+
+/* Tim tin dung chung cho hai man hinh:
+   - Cong khai (@chi_cong_khai = 1): chi tin Published, con han, cong ty chua bi xoa;
+     sap xep mac dinh ngay_dang giam dan.
+   - Quan ly (@chi_cong_khai = 0): loc theo chu tin (@ma_nguoi_tao) va trang thai (@trang_thai);
+     sap xep mac dinh ngay_tao giam dan.
+   Sap xep theo DANH SACH TRANG: ngay_tao, ngay_dang, tieu_de, luong_toi_da, han_nop.
+   Gia tri ngoai danh sach bi bo qua (dung thu tu mac dinh), khong bao gio ghep vao cau SQL. */
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_tim_kiem
+    @chi_cong_khai   BIT,
+    @ma_nguoi_tao    VARCHAR(50)   = NULL,
+    @trang_thai      VARCHAR(20)   = NULL,
+    @tu_khoa         NVARCHAR(MAX) = NULL,
+    @ky_nang         NVARCHAR(MAX) = NULL,
+    @dia_diem        NVARCHAR(MAX) = NULL,
+    @loai_hinh       NVARCHAR(50)  = NULL,
+    @ma_cong_ty      VARCHAR(50)   = NULL,
+    @luong_toi_thieu DECIMAL(18,2) = NULL,
+    @sap_xep_theo    VARCHAR(50)   = NULL,
+    @chieu_sap_xep   VARCHAR(10)   = NULL,
+    @offset          INT,
+    @size            INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @cot VARCHAR(50) = LOWER(LTRIM(RTRIM(ISNULL(@sap_xep_theo, ''))));
+    IF @cot NOT IN ('ngay_tao', 'ngay_dang', 'tieu_de', 'luong_toi_da', 'han_nop') SET @cot = '';
+    DECLARE @tang BIT = CASE WHEN LOWER(ISNULL(@chieu_sap_xep, '')) = 'asc' THEN 1 ELSE 0 END;
+    DECLARE @bay_gio DATETIME2(3) = SYSUTCDATETIME();
+
+    -- Bang 1: tong so ban ghi khop dieu kien
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.tin_tuyen_dung t
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.da_xoa = 0
+      AND (@chi_cong_khai = 0 OR (c.da_xoa = 0 AND t.trang_thai = 'Published'
+                                  AND (t.han_nop IS NULL OR t.han_nop >= @bay_gio)))
+      AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+      AND (@chi_cong_khai = 1 OR @trang_thai IS NULL OR t.trang_thai = @trang_thai)
+      AND (@tu_khoa IS NULL OR t.tieu_de LIKE @tu_khoa ESCAPE '\' OR t.ky_nang LIKE @tu_khoa ESCAPE '\'
+                            OR t.mo_ta LIKE @tu_khoa ESCAPE '\' OR c.ten_cong_ty LIKE @tu_khoa ESCAPE '\')
+      AND (@ky_nang IS NULL OR EXISTS (
+            SELECT 1 FROM STRING_SPLIT(@ky_nang, ',') s
+            WHERE LTRIM(RTRIM(s.value)) <> ''
+              AND EXISTS (SELECT 1 FROM STRING_SPLIT(t.ky_nang, ',') k
+                          WHERE LTRIM(RTRIM(k.value)) = LTRIM(RTRIM(s.value)))))
+      AND (@dia_diem IS NULL OR t.dia_diem LIKE @dia_diem ESCAPE '\')
+      AND (@loai_hinh IS NULL OR t.loai_hinh = @loai_hinh)
+      AND (@ma_cong_ty IS NULL OR t.ma_cong_ty = @ma_cong_ty)
+      AND (@luong_toi_thieu IS NULL OR t.luong_toi_da IS NULL OR t.luong_toi_da >= @luong_toi_thieu)
+    OPTION (RECOMPILE);
+
+    -- Bang 2: du lieu cua trang
+    SELECT t.ma_tin, t.ma_cong_ty, c.ten_cong_ty, t.ma_nguoi_tao, t.tieu_de, t.mo_ta, t.yeu_cau, t.ky_nang,
+           t.dia_diem, t.loai_hinh, t.luong_toi_thieu, t.luong_toi_da, t.trang_thai, t.ly_do_tu_choi,
+           t.han_nop, t.ngay_tao, t.ngay_cap_nhat, t.ngay_dang
+    FROM dbo.tin_tuyen_dung t
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.da_xoa = 0
+      AND (@chi_cong_khai = 0 OR (c.da_xoa = 0 AND t.trang_thai = 'Published'
+                                  AND (t.han_nop IS NULL OR t.han_nop >= @bay_gio)))
+      AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+      AND (@chi_cong_khai = 1 OR @trang_thai IS NULL OR t.trang_thai = @trang_thai)
+      AND (@tu_khoa IS NULL OR t.tieu_de LIKE @tu_khoa ESCAPE '\' OR t.ky_nang LIKE @tu_khoa ESCAPE '\'
+                            OR t.mo_ta LIKE @tu_khoa ESCAPE '\' OR c.ten_cong_ty LIKE @tu_khoa ESCAPE '\')
+      AND (@ky_nang IS NULL OR EXISTS (
+            SELECT 1 FROM STRING_SPLIT(@ky_nang, ',') s
+            WHERE LTRIM(RTRIM(s.value)) <> ''
+              AND EXISTS (SELECT 1 FROM STRING_SPLIT(t.ky_nang, ',') k
+                          WHERE LTRIM(RTRIM(k.value)) = LTRIM(RTRIM(s.value)))))
+      AND (@dia_diem IS NULL OR t.dia_diem LIKE @dia_diem ESCAPE '\')
+      AND (@loai_hinh IS NULL OR t.loai_hinh = @loai_hinh)
+      AND (@ma_cong_ty IS NULL OR t.ma_cong_ty = @ma_cong_ty)
+      AND (@luong_toi_thieu IS NULL OR t.luong_toi_da IS NULL OR t.luong_toi_da >= @luong_toi_thieu)
+    ORDER BY
+        CASE WHEN @cot = 'ngay_tao'     AND @tang = 1 THEN t.ngay_tao     END ASC,
+        CASE WHEN @cot = 'ngay_tao'     AND @tang = 0 THEN t.ngay_tao     END DESC,
+        CASE WHEN @cot = 'ngay_dang'    AND @tang = 1 THEN t.ngay_dang    END ASC,
+        CASE WHEN @cot = 'ngay_dang'    AND @tang = 0 THEN t.ngay_dang    END DESC,
+        CASE WHEN @cot = 'tieu_de'      AND @tang = 1 THEN t.tieu_de      END ASC,
+        CASE WHEN @cot = 'tieu_de'      AND @tang = 0 THEN t.tieu_de      END DESC,
+        CASE WHEN @cot = 'luong_toi_da' AND @tang = 1 THEN t.luong_toi_da END ASC,
+        CASE WHEN @cot = 'luong_toi_da' AND @tang = 0 THEN t.luong_toi_da END DESC,
+        CASE WHEN @cot = 'han_nop'      AND @tang = 1 THEN t.han_nop      END ASC,
+        CASE WHEN @cot = 'han_nop'      AND @tang = 0 THEN t.han_nop      END DESC,
+        CASE WHEN @cot = '' AND @chi_cong_khai = 1 THEN t.ngay_dang END DESC,
+        CASE WHEN @cot = ''                        THEN t.ngay_tao  END DESC,
+        t.ma_tin
     OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY
     OPTION (RECOMPILE);
 END

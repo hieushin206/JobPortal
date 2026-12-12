@@ -13,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPingRepository, PingRepository>();
         services.AddScoped<INguoiDungRepository, NguoiDungRepository>();
         services.AddScoped<ICongTyRepository, CongTyRepository>();
+        services.AddScoped<ITinTuyenDungRepository, TinTuyenDungRepository>();
         return services;
     }
 }

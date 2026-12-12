@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace DAL.Helper;
+﻿namespace DAL.Helper;
 
 /// <summary>Tên Stored Procedure gom một chỗ, tránh gõ sai chuỗi rải rác.</summary>
 public static class StoredProcedures
@@ -29,4 +23,12 @@ public static class StoredProcedures
     public const string CongTyLayTheoId = "usp_cong_ty_lay_theo_id";
     public const string CongTyXoaMem = "usp_cong_ty_xoa_mem";
     public const string CongTyTimKiem = "usp_cong_ty_tim_kiem";
+
+    // tin_tuyen_dung
+    public const string TinTuyenDungTao = "usp_tin_tuyen_dung_tao";
+    public const string TinTuyenDungCapNhat = "usp_tin_tuyen_dung_cap_nhat";
+    public const string TinTuyenDungLayTheoId = "usp_tin_tuyen_dung_lay_theo_id";
+    public const string TinTuyenDungDatTrangThai = "usp_tin_tuyen_dung_dat_trang_thai";
+    public const string TinTuyenDungXoaMem = "usp_tin_tuyen_dung_xoa_mem";
+    public const string TinTuyenDungTimKiem = "usp_tin_tuyen_dung_tim_kiem";
 }
