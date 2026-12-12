@@ -4,7 +4,7 @@
      sqlcmd -S DESKTOP-CB7M8CK\SQLEXPRESS -E -I -f 65001 -i Database\02_seed.sql
    Tai khoan demo (mat khau Admin: Admin@123, con lai: Password@123):
        admin / employer001 ... employer060 / applicant0001 ... applicant0800
-   Mat khau luu dang BCrypt (cost 11), khong luu van ban thuong.
+   Mat khau luu dang Base64 (yeu cau cua de tai). Luu y: Base64 chi la ma hoa, giai nguoc duoc.
    Script chay lai nhieu lan khong loi: neu da co tai khoan admin thi bo qua.
    ===================================================================== */
 SET QUOTED_IDENTIFIER ON;
@@ -25,8 +25,8 @@ BEGIN
     RETURN;
 END
 
-DECLARE @pwd   VARCHAR(100) = '$2b$11$oduLGLiSoj02r0LuG2oWcOLmlAQwM0zJoINzQQD/8m859OID5o072';
-DECLARE @admin VARCHAR(100) = '$2b$11$5c3.2tKJEHOFZgn1vmKjNen0cdyHp6DAVwVH9M6ySBhyWoP.L8eZ6';
+DECLARE @pwd   VARCHAR(100) = 'UGFzc3dvcmRAMTIz';
+DECLARE @admin VARCHAR(100) = 'QWRtaW5AMTIz';
 DECLARE @now   DATETIME2(3) = SYSUTCDATETIME();
 
 /* ----- bảng số 1..3000 ----- */
@@ -218,7 +218,6 @@ UNION ALL SELECT N'TỔNG', (SELECT COUNT(*) FROM dbo.nguoi_dung) + (SELECT COUN
   + (SELECT COUNT(*) FROM dbo.phong_van) + (SELECT COUNT(*) FROM dbo.thu_moi_lam_viec) + (SELECT COUNT(*) FROM dbo.thong_bao)
   + (SELECT COUNT(*) FROM dbo.nhat_ky_kiem_toan);
 GO
-
 
 
 /*Lệnh này xoá hết dữ liệu mẫu, đừng chạy khi bạn đã nhập dữ liệu thật:*/
