@@ -15,6 +15,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddDataLayer(connectionString);   // BLL đăng ký tầng DAL bên dưới
         services.AddScoped<IPingBusiness, PingBusiness>();
+        services.AddScoped<ICongTyBusiness, CongTyBusiness>();
+        services.AddScoped<ITinTuyenDungBusiness, TinTuyenDungBusiness>();
         return services;
     }
 }
