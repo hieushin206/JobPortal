@@ -17,6 +17,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPingBusiness, PingBusiness>();
         services.AddScoped<ICongTyBusiness, CongTyBusiness>();
         services.AddScoped<ITinTuyenDungBusiness, TinTuyenDungBusiness>();
+        services.AddSingleton<IPasswordService, PasswordService>();
+        services.AddScoped<INguoiDungBusiness, NguoiDungBusiness>();
         return services;
     }
 }
