@@ -7,11 +7,13 @@ public class NguoiDungBusiness : INguoiDungBusiness
 {
     private readonly INguoiDungRepository _nguoiDung;
     private readonly IPasswordService _matKhau;
+    private readonly ITokenService _token;
 
-    public NguoiDungBusiness(INguoiDungRepository nguoiDung, IPasswordService matKhau)
+    public NguoiDungBusiness(INguoiDungRepository nguoiDung, IPasswordService matKhau, ITokenService token)
     {
         _nguoiDung = nguoiDung;
         _matKhau = matKhau;
+        _token = token;
     }
 
     public async Task<NguoiDung> DangKyAsync(RegisterRequest r)
@@ -49,7 +51,7 @@ public class NguoiDungBusiness : INguoiDungBusiness
         return await _nguoiDung.LayTheoIdAsync(nd.ma_nguoi_dung);
     }
 
-    public async Task<NguoiDung> DangNhapAsync(LoginRequest r)
+    public async Task<DangNhapResponse> DangNhapAsync(LoginRequest r)
     {
         var nd = await _nguoiDung.LayTheoDangNhapAsync(r.ten_dang_nhap.Trim());
 
@@ -62,7 +64,27 @@ public class NguoiDungBusiness : INguoiDungBusiness
         if (!nd.dang_hoat_dong)
             throw AppException.Forbidden("Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
 
+        var (token, hetHan) = _token.TaoToken(nd);
         nd.mat_khau = null;
+
+        return new DangNhapResponse
+        {
+            token = token,
+            het_han_luc = hetHan,
+            nguoi_dung = nd
+        };
+    }
+
+    public async Task<NguoiDung> LayHoSoAsync(string ma)
+    {
+        var nd = await _nguoiDung.LayTheoIdAsync(ma);
+        if (nd == null)
+            throw AppException.NotFound("Không tìm thấy tài khoản.");
+
+        // Token còn hạn nhưng tài khoản đã bị khoá sau đó thì không cho dùng nữa
+        if (!nd.dang_hoat_dong)
+            throw AppException.Forbidden("Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
+
         return nd;
     }
 }

@@ -6,7 +6,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.OpenApi.Models;
 using Serilog;
-
+using System.Text;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 // Logger tạm cho giai đoạn khởi động, trước khi đọc xong cấu hình
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 
@@ -50,6 +53,51 @@ try
         });
 
     builder.Services.AddBusinessLayer(config.GetConnectionString("DefaultConnection"));
+    var cauHinhJwt = new CauHinhJwt
+    {
+        Secret = builder.Configuration["Jwt:Secret"],
+        GioHetHan = builder.Configuration.GetValue("Jwt:GioHetHan", 8)
+    };
+    if (string.IsNullOrWhiteSpace(cauHinhJwt.Secret) || cauHinhJwt.Secret.Length < 32)
+        throw new InvalidOperationException(
+            "Thiếu Jwt:Secret (tối thiểu 32 ký tự). Đặt bằng lệnh: dotnet user-secrets set \"Jwt:Secret\" \"<chuỗi ngẫu nhiên>\"");
+    builder.Services.AddSingleton(cauHinhJwt);
+
+    builder.Services
+        .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            options.RequireHttpsMetadata = false;
+            options.MapInboundClaims = false;   // giữ nguyên tên claim ngắn: sub, role, name, email
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuerSigningKey = true,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(cauHinhJwt.Secret)),
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.FromMinutes(1),
+                NameClaimType = "name",
+                RoleClaimType = "role"
+            };
+
+            // Trả lỗi 401 và 403 cùng định dạng ProblemDetails như các lỗi khác
+            options.Events = new JwtBearerEvents
+            {
+                OnChallenge = async context =>
+                {
+                    context.HandleResponse();
+                    await GhiLoiAsync(context.HttpContext, StatusCodes.Status401Unauthorized,
+                        "Chưa đăng nhập hoặc token không hợp lệ.");
+                },
+                OnForbidden = async context =>
+                {
+                    await GhiLoiAsync(context.HttpContext, StatusCodes.Status403Forbidden,
+                        "Bạn không có quyền thực hiện thao tác này.");
+                }
+            };
+        });
+    builder.Services.AddAuthorization();
 
     // ---------- Swagger / OpenAPI ----------
     builder.Services.AddEndpointsApiExplorer();
@@ -107,7 +155,8 @@ try
             c.EnablePersistAuthorization();
         });
     }
-
+    app.UseAuthentication();
+    app.UseAuthorization();
     app.MapControllers();
 
     app.MapHealthChecks("/health/live", new HealthCheckOptions
@@ -132,6 +181,15 @@ finally
 {
     Log.CloseAndFlush();   // đẩy nốt log còn trong bộ nhớ đệm ra file
 }
-
+static async Task GhiLoiAsync(HttpContext context, int status, string tieuDe)
+{
+    context.Response.StatusCode = status;
+    context.Response.ContentType = "application/problem+json";
+    await context.Response.WriteAsync(JsonSerializer.Serialize(new ProblemDetails
+    {
+        Status = status,
+        Title = tieuDe
+    }));
+}
 // Cần cho kiểm thử tích hợp ở Sprint 8
 public partial class Program { }
