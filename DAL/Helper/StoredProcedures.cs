@@ -31,4 +31,8 @@ public static class StoredProcedures
     public const string TinTuyenDungDatTrangThai = "usp_tin_tuyen_dung_dat_trang_thai";
     public const string TinTuyenDungXoaMem = "usp_tin_tuyen_dung_xoa_mem";
     public const string TinTuyenDungTimKiem = "usp_tin_tuyen_dung_tim_kiem";
+
+    // ----- Dat lai mat khau (viec 9.3) -----
+    public const string DatLaiMatKhauTao = "usp_dat_lai_mat_khau_tao";
+    public const string DatLaiMatKhauHoanTat = "usp_dat_lai_mat_khau_hoan_tat";
 }

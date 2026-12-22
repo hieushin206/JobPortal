@@ -10,10 +10,12 @@ namespace API.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly INguoiDungBusiness _nguoiDung;
+    private readonly IHostEnvironment _moiTruong;
 
-    public UsersController(INguoiDungBusiness nguoiDung)
+    public UsersController(INguoiDungBusiness nguoiDung, IHostEnvironment moiTruong)
     {
         _nguoiDung = nguoiDung;
+        _moiTruong = moiTruong;
     }
 
     /// <summary>Đăng ký tài khoản Applicant hoặc Employer.</summary>
@@ -48,5 +50,51 @@ public class UsersController : ControllerBase
     {
         var ma = User.FindFirst("sub")?.Value;
         return Ok(await _nguoiDung.LayHoSoAsync(ma));
+    }
+
+    /// <summary>
+    /// Quên mật khẩu. Luôn trả 200 với cùng một thông báo dù email có tồn tại hay không (chống dò email).
+    /// Chỉ khi chạy ở môi trường Development, phản hồi kèm token_thu_nghiem để thử bằng Postman.
+    /// Việc 17.3 sẽ thay phần này bằng gửi email thật.
+    /// </summary>
+    [HttpPost("forgot-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> QuenMatKhau([FromBody] QuenMatKhauRequest request)
+    {
+        var token = await _nguoiDung.QuenMatKhauAsync(request.email);
+
+        var ketQua = new Dictionary<string, object>
+        {
+            ["thong_bao"] = "Nếu email có trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi."
+        };
+        if (token != null && _moiTruong.IsDevelopment())
+            ketQua["token_thu_nghiem"] = token;
+
+        return Ok(ketQua);
+    }
+
+    /// <summary>Đặt lại mật khẩu bằng token (hiệu lực 30 phút, dùng được một lần).</summary>
+    [HttpPost("reset-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest request)
+    {
+        await _nguoiDung.DatLaiMatKhauAsync(request.token, request.mat_khau_moi);
+        return Ok(new { thong_bao = "Đặt lại mật khẩu thành công. Hãy đăng nhập bằng mật khẩu mới." });
+    }
+
+    /// <summary>Đổi mật khẩu của tài khoản đang đăng nhập.</summary>
+    [Authorize]
+    [HttpPost("change-password")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> DoiMatKhau([FromBody] DoiMatKhauRequest request)
+    {
+        var ma = User.FindFirst("sub")?.Value;
+        await _nguoiDung.DoiMatKhauAsync(ma, request.mat_khau_cu, request.mat_khau_moi);
+        return Ok(new { thong_bao = "Đổi mật khẩu thành công." });
     }
 }

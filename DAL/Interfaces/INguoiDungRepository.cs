@@ -19,4 +19,6 @@ public interface INguoiDungRepository
     Task<int> DatHoatDongAsync(string ma, bool dangHoatDong);
     Task<int> XoaMemAsync(string ma);
     Task<(List<NguoiDung> Items, long Total)> TimKiemAsync(int page, int pageSize, string tuKhoa, string vaiTro);
+    Task TaoTokenDatLaiAsync(string maTokenBam, string maNguoiDung, int soPhut);
+    Task<int> DatLaiMatKhauBangTokenAsync(string maTokenBam, string matKhau);
 }

@@ -97,4 +97,21 @@ public class NguoiDungRepository : INguoiDungRepository
             new { tu_khoa = SqlHelper.Like(tuKhoa), vai_tro = SqlHelper.NullIfBlank(vaiTro) },
             page, pageSize);
     }
+    public async Task TaoTokenDatLaiAsync(string maTokenBam, string maNguoiDung, int soPhut)
+    {
+        using var conn = _factory.CreateConnection();
+        await conn.ExecuteSpAsync(StoredProcedures.DatLaiMatKhauTao, new
+        {
+            ma_token_bam = maTokenBam,
+            ma_nguoi_dung = maNguoiDung,
+            so_phut = soPhut
+        });
+    }
+
+    public async Task<int> DatLaiMatKhauBangTokenAsync(string maTokenBam, string matKhau)
+    {
+        using var conn = _factory.CreateConnection();
+        return await conn.ExecuteScalarSpAsync<int>(StoredProcedures.DatLaiMatKhauHoanTat,
+            new { ma_token_bam = maTokenBam, mat_khau = matKhau });
+    }
 }

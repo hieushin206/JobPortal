@@ -1,4 +1,4 @@
-
+﻿
 SET QUOTED_IDENTIFIER ON;
 SET ANSI_NULLS ON;
 GO
@@ -439,4 +439,78 @@ END
 GO
 
 PRINT N'JobPortal: da tao/cap nhat Stored Procedure.';
+GO
+
+/* ============================================================
+   VIEC 9.3: QUEN MAT KHAU / DAT LAI MAT KHAU
+   Bang dat_lai_mat_khau luu SHA-256 cua token (khong luu token goc).
+   ============================================================ */
+/* Tao token dat lai. Huy cac token cu chua dung cua cung nguoi dung, roi them token moi. */
+CREATE OR ALTER PROCEDURE dbo.usp_dat_lai_mat_khau_tao
+    @ma_token_bam  VARCHAR(100),
+    @ma_nguoi_dung VARCHAR(50),
+    @so_phut       INT = 30
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    BEGIN TRAN;
+        UPDATE dbo.dat_lai_mat_khau
+        SET da_su_dung = 1
+        WHERE ma_nguoi_dung = @ma_nguoi_dung AND da_su_dung = 0;
+
+        INSERT INTO dbo.dat_lai_mat_khau (ma_token_bam, ma_nguoi_dung, het_han_luc, da_su_dung)
+        VALUES (@ma_token_bam, @ma_nguoi_dung, DATEADD(MINUTE, @so_phut, SYSUTCDATETIME()), 0);
+    COMMIT;
+END
+GO
+
+/* Hoan tat dat lai: danh dau token da dung VA doi mat khau trong CUNG MOT transaction.
+   Tra so_dong = 1 neu thanh cong; 0 neu token sai, het han, da dung hoac khong con nguoi dung. */
+CREATE OR ALTER PROCEDURE dbo.usp_dat_lai_mat_khau_hoan_tat
+    @ma_token_bam VARCHAR(100),
+    @mat_khau     VARCHAR(100)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @ma_nguoi_dung VARCHAR(50) = NULL;
+    DECLARE @so_dong INT = 0;
+
+    BEGIN TRAN;
+        -- Buoc 1: "chiem" token. Chi mot yeu cau duy nhat chiem duoc (chong dung lai, chong goi dong thoi).
+        UPDATE dbo.dat_lai_mat_khau
+        SET da_su_dung = 1,
+            @ma_nguoi_dung = ma_nguoi_dung
+        WHERE ma_token_bam = @ma_token_bam
+          AND da_su_dung = 0
+          AND het_han_luc > SYSUTCDATETIME();
+
+        IF @ma_nguoi_dung IS NOT NULL
+        BEGIN
+            -- Buoc 2: doi mat khau
+            UPDATE dbo.nguoi_dung
+            SET mat_khau = @mat_khau
+            WHERE ma_nguoi_dung = @ma_nguoi_dung AND da_xoa = 0;
+            SET @so_dong = @@ROWCOUNT;
+
+            -- Buoc 3: huy not cac token con lai cua nguoi dung nay
+            UPDATE dbo.dat_lai_mat_khau
+            SET da_su_dung = 1
+            WHERE ma_nguoi_dung = @ma_nguoi_dung AND da_su_dung = 0;
+        END
+
+        IF @so_dong = 1
+        BEGIN
+            COMMIT;
+        END
+        ELSE
+        BEGIN
+            ROLLBACK;
+        END
+
+    SELECT @so_dong AS so_dong;
+END
 GO

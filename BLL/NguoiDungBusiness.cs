@@ -1,5 +1,7 @@
 ﻿using DAL;
 using Model;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace BLL;
 
@@ -86,5 +88,56 @@ public class NguoiDungBusiness : INguoiDungBusiness
             throw AppException.Forbidden("Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
 
         return nd;
+    }
+    // ===================== VIỆC 9.3: QUÊN / ĐẶT LẠI / ĐỔI MẬT KHẨU =====================
+
+    private const int SoPhutHetHanDatLai = 30;
+
+    public async Task<string> QuenMatKhauAsync(string email)
+    {
+        var nd = await _nguoiDung.LayTheoEmailAsync(email.Trim().ToLowerInvariant());
+        if (nd == null || !nd.dang_hoat_dong) return null;
+
+        var token = TaoTokenNgauNhien();
+        // Chỉ lưu SHA-256 của token. Lộ bảng dat_lai_mat_khau cũng không dùng được để đặt lại mật khẩu.
+        await _nguoiDung.TaoTokenDatLaiAsync(BamSha256(token), nd.ma_nguoi_dung, SoPhutHetHanDatLai);
+        return token;
+    }
+
+    public async Task DatLaiMatKhauAsync(string token, string matKhauMoi)
+    {
+        var soDong = await _nguoiDung.DatLaiMatKhauBangTokenAsync(
+            BamSha256((token ?? "").Trim()), _matKhau.Hash(matKhauMoi));
+
+        if (soDong == 0)
+            throw AppException.BadRequest("Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.");
+    }
+
+    public async Task DoiMatKhauAsync(string ma, string matKhauCu, string matKhauMoi)
+    {
+        var nd = await _nguoiDung.LayTheoIdAsync(ma);
+        if (nd == null) throw AppException.NotFound("Không tìm thấy người dùng.");
+        if (!nd.dang_hoat_dong) throw AppException.Forbidden("Tài khoản đã bị khoá. Vui lòng liên hệ quản trị viên.");
+
+        // Thủ tục lay_theo_id không trả mat_khau, nên đọc lại theo tên đăng nhập (tên đăng nhập không chứa @ nên không trùng email).
+        var day = await _nguoiDung.LayTheoDangNhapAsync(nd.ten_dang_nhap);
+        if (day == null || !_matKhau.Verify(matKhauCu, day.mat_khau))
+            throw AppException.BadRequest("Mật khẩu hiện tại không đúng.");
+
+        if (matKhauCu == matKhauMoi)
+            throw AppException.BadRequest("Mật khẩu mới phải khác mật khẩu hiện tại.");
+
+        await _nguoiDung.DoiMatKhauAsync(ma, _matKhau.Hash(matKhauMoi));
+    }
+
+    private static string TaoTokenNgauNhien()
+    {
+        var bytes = RandomNumberGenerator.GetBytes(32);   // 256 bit ngẫu nhiên
+        return Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');   // an toàn khi đặt vào URL
+    }
+
+    private static string BamSha256(string chuoi)
+    {
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(chuoi))).ToLowerInvariant();   // 64 ký tự hex
     }
 }
