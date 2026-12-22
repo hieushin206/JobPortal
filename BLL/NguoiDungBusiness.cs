@@ -140,4 +140,29 @@ public class NguoiDungBusiness : INguoiDungBusiness
     {
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(chuoi))).ToLowerInvariant();   // 64 ký tự hex
     }
+    // ===================== VIỆC 10.1: QUẢN TRỊ NGƯỜI DÙNG (CHỈ ADMIN) =====================
+
+    public async Task<ResponseModel> TimKiemAsync(TimKiemNguoiDungRequest r)
+    {
+        var kq = await _nguoiDung.TimKiemAsync(r.page, r.pageSize, r.tu_khoa, r.vai_tro);
+        return PhanTrang.Tao(kq.Items, kq.Total, r.page, r.pageSize);
+    }
+
+    public async Task DatHoatDongAsync(string maAdmin, string ma, bool dangHoatDong)
+    {
+        if (maAdmin == ma)
+            throw AppException.BadRequest("Không thể tự khoá hoặc mở khoá tài khoản của chính mình.");
+
+        var soDong = await _nguoiDung.DatHoatDongAsync(ma, dangHoatDong);
+        if (soDong == 0) throw AppException.NotFound("Không tìm thấy người dùng.");
+    }
+
+    public async Task XoaAsync(string maAdmin, string ma)
+    {
+        if (maAdmin == ma)
+            throw AppException.BadRequest("Không thể tự xoá tài khoản của chính mình.");
+
+        var soDong = await _nguoiDung.XoaMemAsync(ma);
+        if (soDong == 0) throw AppException.NotFound("Không tìm thấy người dùng.");
+    }
 }

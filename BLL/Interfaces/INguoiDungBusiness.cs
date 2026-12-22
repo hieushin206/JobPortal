@@ -8,8 +8,12 @@ public interface INguoiDungBusiness
     Task<DangNhapResponse> DangNhapAsync(LoginRequest r);
     Task<NguoiDung> LayHoSoAsync(string ma);
 
-    /// <summary>Tạo token đặt lại. Trả token gốc nếu email hợp lệ, trả null nếu không có tài khoản (để API vẫn phản hồi như nhau).</summary>
     Task<string> QuenMatKhauAsync(string email);
     Task DatLaiMatKhauAsync(string token, string matKhauMoi);
     Task DoiMatKhauAsync(string ma, string matKhauCu, string matKhauMoi);
+
+    // ----- Quản trị người dùng (việc 10.1, chỉ Admin) -----
+    Task<ResponseModel> TimKiemAsync(TimKiemNguoiDungRequest r);
+    Task DatHoatDongAsync(string maAdmin, string ma, bool dangHoatDong);
+    Task XoaAsync(string maAdmin, string ma);
 }

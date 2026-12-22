@@ -48,8 +48,7 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> ToiLa()
     {
-        var ma = User.FindFirst("sub")?.Value;
-        return Ok(await _nguoiDung.LayHoSoAsync(ma));
+        return Ok(await _nguoiDung.LayHoSoAsync(User.LayMaNguoiDung()));
     }
 
     /// <summary>
@@ -93,8 +92,49 @@ public class UsersController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> DoiMatKhau([FromBody] DoiMatKhauRequest request)
     {
-        var ma = User.FindFirst("sub")?.Value;
-        await _nguoiDung.DoiMatKhauAsync(ma, request.mat_khau_cu, request.mat_khau_moi);
+        await _nguoiDung.DoiMatKhauAsync(User.LayMaNguoiDung(), request.mat_khau_cu, request.mat_khau_moi);
         return Ok(new { thong_bao = "Đổi mật khẩu thành công." });
+    }
+
+    // ===================== QUẢN TRỊ NGƯỜI DÙNG: CHỈ ADMIN (việc 10.1) =====================
+
+    /// <summary>Tìm người dùng theo từ khoá và vai trò, có phân trang. Chỉ Admin.</summary>
+    [Authorize(Roles = VaiTro.Admin)]
+    [HttpPost("search")]
+    [ProducesResponseType(typeof(ResponseModel), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> TimKiem([FromBody] TimKiemNguoiDungRequest request)
+    {
+        return Ok(await _nguoiDung.TimKiemAsync(request));
+    }
+
+    /// <summary>Khoá (value=false) hoặc mở khoá (value=true) tài khoản. Chỉ Admin, không tự khoá mình.</summary>
+    [Authorize(Roles = VaiTro.Admin)]
+    [HttpPut("{id}/active")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DatHoatDong(string id, [FromQuery] bool value)
+    {
+        await _nguoiDung.DatHoatDongAsync(User.LayMaNguoiDung(), id, value);
+        return NoContent();
+    }
+
+    /// <summary>Xoá mềm tài khoản. Chỉ Admin, không tự xoá mình.</summary>
+    [Authorize(Roles = VaiTro.Admin)]
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Xoa(string id)
+    {
+        await _nguoiDung.XoaAsync(User.LayMaNguoiDung(), id);
+        return NoContent();
     }
 }
