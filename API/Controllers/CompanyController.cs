@@ -25,7 +25,7 @@ public class CompanyController : ControllerBase
         return Ok(await _congTy.LayTheoIdAsync(id));
     }
 
-    /// <summary>Tạo công ty mới. Chỉ Employer.</summary>
+    /// <summary>Tạo công ty mới. Chỉ Employer. Chủ sở hữu là người đang đăng nhập.</summary>
     [Authorize(Roles = VaiTro.Employer)]
     [HttpPost("create-company")]
     [ProducesResponseType(typeof(CongTy), StatusCodes.Status201Created)]
@@ -33,13 +33,13 @@ public class CompanyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Tao([FromBody] TaoCongTyRequest request)
+    public async Task<IActionResult> Tao([FromBody] CongTyRequest request)
     {
-        var ct = await _congTy.TaoAsync(request);
+        var ct = await _congTy.TaoAsync(User.LayNguoiHienTai(), request);
         return CreatedAtAction(nameof(LayTheoId), new { id = ct.ma_cong_ty }, ct);
     }
 
-    /// <summary>Sửa thông tin công ty. Admin hoặc Employer.</summary>
+    /// <summary>Sửa thông tin công ty. Chủ công ty hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
     [HttpPut("update-company/{id}")]
     [ProducesResponseType(typeof(CongTy), StatusCodes.Status200OK)]
@@ -49,10 +49,10 @@ public class CompanyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> CapNhat(string id, [FromBody] CongTyRequest request)
     {
-        return Ok(await _congTy.CapNhatAsync(id, request));
+        return Ok(await _congTy.CapNhatAsync(User.LayNguoiHienTai(), id, request));
     }
 
-    /// <summary>Xoá mềm công ty. Admin hoặc Employer.</summary>
+    /// <summary>Xoá mềm công ty. Chủ công ty hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -61,11 +61,11 @@ public class CompanyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Xoa(string id)
     {
-        await _congTy.XoaAsync(id);
+        await _congTy.XoaAsync(User.LayNguoiHienTai(), id);
         return NoContent();
     }
 
-    /// <summary>Tìm công ty theo từ khoá, có phân trang. Admin hoặc Employer.</summary>
+    /// <summary>Tìm công ty có phân trang. Employer chỉ thấy công ty của mình, Admin thấy tất cả.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
     [HttpPost("search")]
     [ProducesResponseType(typeof(ResponseModel), StatusCodes.Status200OK)]
@@ -73,6 +73,6 @@ public class CompanyController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> TimKiem([FromBody] TimKiemCongTyRequest request)
     {
-        return Ok(await _congTy.TimKiemAsync(request));
+        return Ok(await _congTy.TimKiemAsync(User.LayNguoiHienTai(), request));
     }
 }

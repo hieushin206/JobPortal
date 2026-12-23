@@ -24,16 +24,16 @@ public class JobController : ControllerBase
         return Ok(await _tin.TimKiemCongKhaiAsync(request));
     }
 
-    /// <summary>Xem chi tiết một tin tuyển dụng. Không cần đăng nhập.</summary>
+    /// <summary>Xem chi tiết một tin. Tin đã đăng thì ai cũng xem được; tin chưa đăng chỉ chủ tin và Admin xem được (người khác nhận 404).</summary>
     [HttpGet("get-by-id/{id}")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> LayTheoId(string id)
     {
-        return Ok(await _tin.LayTheoIdAsync(id));
+        return Ok(await _tin.LayTheoIdAsync(User.LayNguoiHienTai(), id));
     }
 
-    /// <summary>Danh sách tin do một nhà tuyển dụng tạo (mọi trạng thái). Admin hoặc Employer.</summary>
+    /// <summary>Danh sách tin để quản lý (mọi trạng thái). Employer chỉ thấy tin của mình; Admin lọc theo ma_nguoi_tao hoặc để trống để xem tất cả.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
     [HttpPost("manage-search")]
     [ProducesResponseType(typeof(ResponseModel), StatusCodes.Status200OK)]
@@ -42,10 +42,10 @@ public class JobController : ControllerBase
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> TimKiemQuanLy([FromQuery] string ma_nguoi_tao, [FromBody] TimKiemTinRequest request)
     {
-        return Ok(await _tin.TimKiemQuanLyAsync(ma_nguoi_tao, request));
+        return Ok(await _tin.TimKiemQuanLyAsync(User.LayNguoiHienTai(), ma_nguoi_tao, request));
     }
 
-    /// <summary>Tạo tin tuyển dụng mới ở trạng thái Draft. Chỉ Employer.</summary>
+    /// <summary>Tạo tin tuyển dụng mới ở trạng thái Draft. Chỉ Employer, cho công ty của chính mình.</summary>
     [Authorize(Roles = VaiTro.Employer)]
     [HttpPost("create-job")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status201Created)]
@@ -53,13 +53,13 @@ public class JobController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Tao([FromBody] TaoTinRequest request)
+    public async Task<IActionResult> Tao([FromBody] TinTuyenDungRequest request)
     {
-        var tin = await _tin.TaoAsync(request);
+        var tin = await _tin.TaoAsync(User.LayNguoiHienTai(), request);
         return CreatedAtAction(nameof(LayTheoId), new { id = tin.ma_tin }, tin);
     }
 
-    /// <summary>Sửa tin tuyển dụng. Admin hoặc Employer.</summary>
+    /// <summary>Sửa tin tuyển dụng. Chủ tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
     [HttpPut("update-job/{id}")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
@@ -70,10 +70,10 @@ public class JobController : ControllerBase
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CapNhat(string id, [FromBody] TinTuyenDungRequest request)
     {
-        return Ok(await _tin.CapNhatAsync(id, request));
+        return Ok(await _tin.CapNhatAsync(User.LayNguoiHienTai(), id, request));
     }
 
-    /// <summary>Xoá mềm tin tuyển dụng. Admin hoặc Employer.</summary>
+    /// <summary>Xoá mềm tin tuyển dụng. Chủ tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -82,7 +82,7 @@ public class JobController : ControllerBase
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Xoa(string id)
     {
-        await _tin.XoaAsync(id);
+        await _tin.XoaAsync(User.LayNguoiHienTai(), id);
         return NoContent();
     }
 }

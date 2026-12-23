@@ -23,13 +23,7 @@ public class CongTyRequest
     public string duong_dan_logo { get; set; }
 }
 
-/// <summary>Tạo công ty. TẠM THỜI nhận chủ sở hữu từ body, đến việc 10.2 sẽ lấy từ token JWT.</summary>
-public class TaoCongTyRequest : CongTyRequest
-{
-    [Required(ErrorMessage = "Mã chủ sở hữu là bắt buộc.")]
-    [StringLength(50)]
-    public string ma_chu_so_huu { get; set; }
-}
+
 
 public class TimKiemCongTyRequest : PagedRequest
 {

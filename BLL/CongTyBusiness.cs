@@ -6,26 +6,22 @@ namespace BLL;
 public class CongTyBusiness : ICongTyBusiness
 {
     private readonly ICongTyRepository _congTy;
-    private readonly INguoiDungRepository _nguoiDung;
 
-    public CongTyBusiness(ICongTyRepository congTy, INguoiDungRepository nguoiDung)
+    public CongTyBusiness(ICongTyRepository congTy)
     {
         _congTy = congTy;
-        _nguoiDung = nguoiDung;
     }
 
-    public async Task<CongTy> TaoAsync(TaoCongTyRequest r)
+    public async Task<CongTy> TaoAsync(NguoiHienTai nguoi, CongTyRequest r)
     {
-        var chu = await _nguoiDung.LayTheoIdAsync(r.ma_chu_so_huu);
-        if (chu == null)
-            throw AppException.NotFound("Không tìm thấy người dùng chủ sở hữu.");
-        if (chu.vai_tro != "Employer")
-            throw AppException.BadRequest("Chỉ tài khoản Nhà tuyển dụng (Employer) mới được tạo công ty.");
+        // Chủ sở hữu luôn là người đang đăng nhập, không bao giờ nhận từ dữ liệu client gửi lên.
+        if (nguoi.vai_tro != VaiTro.Employer)
+            throw AppException.Forbidden("Chỉ tài khoản Nhà tuyển dụng (Employer) mới được tạo công ty.");
 
         var ct = new CongTy
         {
             ma_cong_ty = "c-" + Guid.NewGuid().ToString("N"),
-            ma_chu_so_huu = chu.ma_nguoi_dung
+            ma_chu_so_huu = nguoi.ma_nguoi_dung
         };
         GanDuLieu(ct, r);
 
@@ -33,11 +29,13 @@ public class CongTyBusiness : ICongTyBusiness
         return await _congTy.LayTheoIdAsync(ct.ma_cong_ty);
     }
 
-    public async Task<CongTy> CapNhatAsync(string ma, CongTyRequest r)
+    public async Task<CongTy> CapNhatAsync(NguoiHienTai nguoi, string ma, CongTyRequest r)
     {
         var ct = await _congTy.LayTheoIdAsync(ma);
         if (ct == null)
             throw AppException.NotFound("Không tìm thấy công ty.");
+
+        PhanQuyen.YeuCauChuSoHuuHoacAdmin(nguoi, ct.ma_chu_so_huu, "Bạn chỉ được sửa công ty của mình.");
 
         GanDuLieu(ct, r);
         if (await _congTy.CapNhatAsync(ct) == 0)
@@ -54,15 +52,25 @@ public class CongTyBusiness : ICongTyBusiness
         return ct;
     }
 
-    public async Task XoaAsync(string ma)
+    public async Task XoaAsync(NguoiHienTai nguoi, string ma)
     {
+        var ct = await _congTy.LayTheoIdAsync(ma);
+        if (ct == null)
+            throw AppException.NotFound("Không tìm thấy công ty.");
+
+        PhanQuyen.YeuCauChuSoHuuHoacAdmin(nguoi, ct.ma_chu_so_huu, "Bạn chỉ được xoá công ty của mình.");
+
         if (await _congTy.XoaMemAsync(ma) == 0)
             throw AppException.NotFound("Không tìm thấy công ty.");
     }
 
-    public async Task<ResponseModel> TimKiemAsync(TimKiemCongTyRequest r)
+    public async Task<ResponseModel> TimKiemAsync(NguoiHienTai nguoi, TimKiemCongTyRequest r)
     {
-        var kq = await _congTy.TimKiemAsync(r.page, r.pageSize, r.tu_khoa, r.ma_chu_so_huu);
+        // Employer chỉ thấy công ty của mình, dù body gửi lên ma_chu_so_huu nào.
+        // Admin được lọc theo chủ sở hữu tuỳ ý, hoặc để trống để xem tất cả.
+        var chuSoHuu = nguoi.LaAdmin ? r.ma_chu_so_huu : nguoi.ma_nguoi_dung;
+
+        var kq = await _congTy.TimKiemAsync(r.page, r.pageSize, r.tu_khoa, chuSoHuu);
         return PhanTrang.Tao(kq.Items, kq.Total, r.page, r.pageSize);
     }
 

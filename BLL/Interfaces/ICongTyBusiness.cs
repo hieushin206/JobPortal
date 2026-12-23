@@ -4,9 +4,9 @@ namespace BLL;
 
 public interface ICongTyBusiness
 {
-    Task<CongTy> TaoAsync(TaoCongTyRequest r);
-    Task<CongTy> CapNhatAsync(string ma, CongTyRequest r);
+    Task<CongTy> TaoAsync(NguoiHienTai nguoi, CongTyRequest r);
+    Task<CongTy> CapNhatAsync(NguoiHienTai nguoi, string ma, CongTyRequest r);
     Task<CongTy> LayTheoIdAsync(string ma);
-    Task XoaAsync(string ma);
-    Task<ResponseModel> TimKiemAsync(TimKiemCongTyRequest r);
+    Task XoaAsync(NguoiHienTai nguoi, string ma);
+    Task<ResponseModel> TimKiemAsync(NguoiHienTai nguoi, TimKiemCongTyRequest r);
 }

@@ -4,10 +4,10 @@ namespace BLL;
 
 public interface ITinTuyenDungBusiness
 {
-    Task<TinTuyenDung> TaoAsync(TaoTinRequest r);
-    Task<TinTuyenDung> CapNhatAsync(string ma, TinTuyenDungRequest r);
-    Task<TinTuyenDung> LayTheoIdAsync(string ma);
-    Task XoaAsync(string ma);
+    Task<TinTuyenDung> TaoAsync(NguoiHienTai nguoi, TinTuyenDungRequest r);
+    Task<TinTuyenDung> CapNhatAsync(NguoiHienTai nguoi, string ma, TinTuyenDungRequest r);
+    Task<TinTuyenDung> LayTheoIdAsync(NguoiHienTai nguoi, string ma);
+    Task XoaAsync(NguoiHienTai nguoi, string ma);
     Task<ResponseModel> TimKiemCongKhaiAsync(TimKiemTinRequest r);
-    Task<ResponseModel> TimKiemQuanLyAsync(string maNguoiTao, TimKiemTinRequest r);
+    Task<ResponseModel> TimKiemQuanLyAsync(NguoiHienTai nguoi, string maNguoiTaoLoc, TimKiemTinRequest r);
 }

@@ -14,12 +14,12 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         _congTy = congTy;
     }
 
-    public async Task<TinTuyenDung> TaoAsync(TaoTinRequest r)
+    public async Task<TinTuyenDung> TaoAsync(NguoiHienTai nguoi, TinTuyenDungRequest r)
     {
         var cty = await _congTy.LayTheoIdAsync(r.ma_cong_ty);
         if (cty == null)
             throw AppException.NotFound("Không tìm thấy công ty.");
-        if (cty.ma_chu_so_huu != r.ma_nguoi_tao)
+        if (cty.ma_chu_so_huu != nguoi.ma_nguoi_dung)
             throw AppException.Forbidden("Bạn chỉ được đăng tin cho công ty của mình.");
 
         KiemTra(r);
@@ -27,7 +27,7 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         var tin = new TinTuyenDung
         {
             ma_tin = "j-" + Guid.NewGuid().ToString("N"),
-            ma_nguoi_tao = r.ma_nguoi_tao,
+            ma_nguoi_tao = nguoi.ma_nguoi_dung,   // lấy từ token, không nhận từ client
             trang_thai = TrangThaiTin.Draft
         };
         GanDuLieu(tin, r);
@@ -36,11 +36,15 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         return await _tin.LayTheoIdAsync(tin.ma_tin);
     }
 
-    public async Task<TinTuyenDung> CapNhatAsync(string ma, TinTuyenDungRequest r)
+    public async Task<TinTuyenDung> CapNhatAsync(NguoiHienTai nguoi, string ma, TinTuyenDungRequest r)
     {
         var tin = await _tin.LayTheoIdAsync(ma);
         if (tin == null)
             throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
+
+        // Kiểm tra quyền sở hữu trước mọi kiểm tra khác để người lạ không dò được trạng thái tin.
+        PhanQuyen.YeuCauChuSoHuuHoacAdmin(nguoi, tin.ma_nguoi_tao, "Bạn chỉ được sửa tin của mình.");
+
         if (tin.trang_thai == TrangThaiTin.Closed)
             throw AppException.Conflict("Tin đã đóng, không thể chỉnh sửa.");
 
@@ -66,16 +70,29 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         return await _tin.LayTheoIdAsync(ma);
     }
 
-    public async Task<TinTuyenDung> LayTheoIdAsync(string ma)
+    public async Task<TinTuyenDung> LayTheoIdAsync(NguoiHienTai nguoi, string ma)
     {
         var tin = await _tin.LayTheoIdAsync(ma);
         if (tin == null)
             throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
+
+        // Tin chưa đăng (Draft, Pending, Rejected, Closed) chỉ chủ tin và Admin được xem.
+        // Người khác nhận 404 như thể tin không tồn tại, để không lộ sự tồn tại của tin.
+        if (tin.trang_thai != TrangThaiTin.Published
+            && !PhanQuyen.LaChuSoHuuHoacAdmin(nguoi, tin.ma_nguoi_tao))
+            throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
+
         return tin;
     }
 
-    public async Task XoaAsync(string ma)
+    public async Task XoaAsync(NguoiHienTai nguoi, string ma)
     {
+        var tin = await _tin.LayTheoIdAsync(ma);
+        if (tin == null)
+            throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
+
+        PhanQuyen.YeuCauChuSoHuuHoacAdmin(nguoi, tin.ma_nguoi_tao, "Bạn chỉ được xoá tin của mình.");
+
         if (await _tin.XoaMemAsync(ma) == 0)
             throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
     }
@@ -86,10 +103,20 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         return PhanTrang.Tao(kq.Items, kq.Total, r.page, r.pageSize);
     }
 
-    public async Task<ResponseModel> TimKiemQuanLyAsync(string maNguoiTao, TimKiemTinRequest r)
+    public async Task<ResponseModel> TimKiemQuanLyAsync(NguoiHienTai nguoi, string maNguoiTaoLoc, TimKiemTinRequest r)
     {
-        if (string.IsNullOrWhiteSpace(maNguoiTao))
-            throw AppException.BadRequest("Thiếu mã người tạo (ma_nguoi_tao).");
+        string maNguoiTao;
+        if (nguoi.LaAdmin)
+        {
+            maNguoiTao = maNguoiTaoLoc;   // Admin: lọc theo người tạo tuỳ ý, để trống là xem tất cả
+        }
+        else
+        {
+            // Employer: chỉ được xem tin của chính mình. Cố xem tin của người khác thì bị từ chối.
+            if (!string.IsNullOrWhiteSpace(maNguoiTaoLoc) && maNguoiTaoLoc != nguoi.ma_nguoi_dung)
+                throw AppException.Forbidden("Bạn chỉ được xem tin của mình.");
+            maNguoiTao = nguoi.ma_nguoi_dung;
+        }
 
         var kq = await _tin.TimKiemQuanLyAsync(maNguoiTao, r);
         return PhanTrang.Tao(kq.Items, kq.Total, r.page, r.pageSize);

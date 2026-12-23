@@ -1,4 +1,5 @@
 ﻿using System.Security.Claims;
+using Model;
 
 namespace API;
 
@@ -15,5 +16,15 @@ public static class ClaimsPrincipalExtensions
     public static string LayVaiTro(this ClaimsPrincipal user)
     {
         return user.FindFirst("role")?.Value;
+    }
+
+    /// <summary>Gói mã và vai trò thành một đối tượng để truyền xuống BLL. Khách chưa đăng nhập thì cả hai là null.</summary>
+    public static NguoiHienTai LayNguoiHienTai(this ClaimsPrincipal user)
+    {
+        return new NguoiHienTai
+        {
+            ma_nguoi_dung = user.LayMaNguoiDung(),
+            vai_tro = user.LayVaiTro()
+        };
     }
 }

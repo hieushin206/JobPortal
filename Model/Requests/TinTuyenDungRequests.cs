@@ -38,10 +38,3 @@ public class TinTuyenDungRequest
     public DateTime? han_nop { get; set; }
 }
 
-/// <summary>Tạo tin. TẠM THỜI nhận người tạo từ body, đến việc 10.2 sẽ lấy từ token JWT.</summary>
-public class TaoTinRequest : TinTuyenDungRequest
-{
-    [Required(ErrorMessage = "Mã người tạo là bắt buộc.")]
-    [StringLength(50)]
-    public string ma_nguoi_tao { get; set; }
-}
