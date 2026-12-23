@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "2f900f36-76d4-4a15-a918-60923865f139",
+    "_postman_id": "b1cbe3a2-22d4-40a5-8ee9-69d0f7118bfc",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60379179",
-    "_collection_link": "https://go.postman.co/collection/60379179-2f900f36-76d4-4a15-a918-60923865f139?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60379179-b1cbe3a2-22d4-40a5-8ee9-69d0f7118bfc?source=collection_link"
   },
   "item": [
     {
@@ -7083,6 +7083,472 @@
                 "api",
                 "Users",
                 "{{ma_nguoi_xss}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "10. Định dạng lỗi thống nhất (400, 401, 403, 404, 405, 409, 415)",
+      "item": [
+        {
+          "name": "E1 400: JSON bị hỏng (thiếu dấu đóng)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });",
+                  "pm.test(\"Phản hồi lỗi là JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"ten_dang_nhap\": \"admin\", \"mat_khau\": ",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E2 400: sai kiểu dữ liệu (page là chữ)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });",
+                  "pm.test(\"Phản hồi lỗi là JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": \"abc\",\n  \"pageSize\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E3 400: thân yêu cầu rỗng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E4 400: thiếu trường bắt buộc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });",
+                  "pm.test(\"Có title là chuỗi không rỗng\", function () { pm.expect(pm.response.json().title).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E5 401: chưa đăng nhập",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });",
+                  "pm.test(\"Content-Type là application/problem+json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });",
+                  "pm.test(\"Có title là chuỗi không rỗng\", function () { pm.expect(pm.response.json().title).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Không trả trang HTML\", function () { pm.expect(pm.response.text()).to.not.include(\"<html\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E6 403: sai vai trò",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });",
+                  "pm.test(\"Content-Type là application/problem+json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/problem+json\"); });",
+                  "pm.test(\"Có title là chuỗi không rỗng\", function () { pm.expect(pm.response.json().title).to.be.a(\"string\").and.not.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ung_vien}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Thử 403\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E7 404: không tìm thấy tài nguyên",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });",
+                  "pm.test(\"Phản hồi lỗi là JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); });",
+                  "pm.test(\"Có title là chuỗi không rỗng\", function () { pm.expect(pm.response.json().title).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Không lộ chi tiết nội bộ (stack trace, SQL)\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"StackTrace\"); pm.expect(t).to.not.include(\"SqlException\"); pm.expect(t).to.not.include(\"Microsoft.Data\"); pm.expect(t).to.not.include(\" at BLL.\"); pm.expect(t).to.not.include(\" at DAL.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/get-by-id/c-khong-ton-tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "get-by-id",
+                "c-khong-ton-tai"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E8 409: đăng ký trùng tên đăng nhập",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });",
+                  "pm.test(\"Phản hồi lỗi là JSON\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"json\"); });",
+                  "pm.test(\"Có title là chuỗi không rỗng\", function () { pm.expect(pm.response.json().title).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Không lộ chi tiết nội bộ (stack trace, SQL)\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"StackTrace\"); pm.expect(t).to.not.include(\"SqlException\"); pm.expect(t).to.not.include(\"Microsoft.Data\"); pm.expect(t).to.not.include(\" at BLL.\"); pm.expect(t).to.not.include(\" at DAL.\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"trung-admin-{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"admin\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E9 405: sai phương thức (GET vào API chỉ nhận POST)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E10 415: sai Content-Type (gửi text/plain)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 415\", function () { pm.response.to.have.status(415); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "ten_dang_nhap=admin",
+              "options": {
+                "raw": {
+                  "language": "text"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "E11 Mã lỗi không làm hỏng dịch vụ: /health/ready vẫn Healthy",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Vẫn Healthy sau các yêu cầu lỗi\", function () { pm.expect(pm.response.text()).to.include(\"Healthy\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health",
+                "ready"
               ]
             }
           },
