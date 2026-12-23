@@ -133,8 +133,8 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
     private static void GanDuLieu(TinTuyenDung tin, TinTuyenDungRequest r)
     {
         tin.ma_cong_ty = r.ma_cong_ty;
-        tin.tieu_de = (r.tieu_de ?? "").Trim();
-        tin.mo_ta = (r.mo_ta ?? "").Trim();
+        tin.tieu_de = InputSanitizer.LamSach(r.tieu_de);
+        tin.mo_ta = InputSanitizer.LamSach(r.mo_ta);
         if (tin.tieu_de.Length == 0 || tin.mo_ta.Length == 0)
             throw AppException.BadRequest("Tiêu đề và mô tả công việc không được để trống.");
 
@@ -149,6 +149,6 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
 
     private static string Chuan(string s)
     {
-        return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        return InputSanitizer.LamSachHoacNull(s);
     }
 }

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Model;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace API.Controllers;
 
@@ -20,6 +21,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Đăng ký tài khoản Applicant hoặc Employer.</summary>
     [HttpPost("register")]
+    [EnableRateLimiting("xac-thuc")]
     [ProducesResponseType(typeof(NguoiDung), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -31,6 +33,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Đăng nhập bằng tên đăng nhập hoặc email, nhận về token JWT.</summary>
     [HttpPost("login")]
+    [EnableRateLimiting("xac-thuc")]
     [ProducesResponseType(typeof(DangNhapResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -57,6 +60,7 @@ public class UsersController : ControllerBase
     /// Việc 17.3 sẽ thay phần này bằng gửi email thật.
     /// </summary>
     [HttpPost("forgot-password")]
+    [EnableRateLimiting("xac-thuc")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> QuenMatKhau([FromBody] QuenMatKhauRequest request)
@@ -75,6 +79,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Đặt lại mật khẩu bằng token (hiệu lực 30 phút, dùng được một lần).</summary>
     [HttpPost("reset-password")]
+    [EnableRateLimiting("xac-thuc")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest request)

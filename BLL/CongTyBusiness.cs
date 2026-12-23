@@ -76,7 +76,7 @@ public class CongTyBusiness : ICongTyBusiness
 
     private static void GanDuLieu(CongTy ct, CongTyRequest r)
     {
-        ct.ten_cong_ty = (r.ten_cong_ty ?? "").Trim();
+        ct.ten_cong_ty = InputSanitizer.LamSach(r.ten_cong_ty);
         if (ct.ten_cong_ty.Length == 0)
             throw AppException.BadRequest("Tên công ty không được để trống.");
 
@@ -88,6 +88,6 @@ public class CongTyBusiness : ICongTyBusiness
 
     private static string Chuan(string s)
     {
-        return string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+        return InputSanitizer.LamSachHoacNull(s);
     }
 }

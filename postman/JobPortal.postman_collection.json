@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "98652759-4def-4b76-8025-c7ad63e1a064",
+    "_postman_id": "2f900f36-76d4-4a15-a918-60923865f139",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60379179",
-    "_collection_link": "https://go.postman.co/collection/60379179-98652759-4def-4b76-8025-c7ad63e1a064?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60379179-2f900f36-76d4-4a15-a918-60923865f139?source=collection_link"
   },
   "item": [
     {
@@ -6368,6 +6368,727 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "9. Bảo mật ứng dụng (header, CORS, SQLi, XSS)",
+      "item": [
+        {
+          "name": "B1 Header bảo mật trên API",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"nosniff, DENY, no-referrer\", function () { pm.expect(pm.response.headers.get(\"X-Content-Type-Options\")).to.eql(\"nosniff\"); pm.expect(pm.response.headers.get(\"X-Frame-Options\")).to.eql(\"DENY\"); pm.expect(pm.response.headers.get(\"Referrer-Policy\")).to.eql(\"no-referrer\"); });",
+                  "pm.test(\"Có Permissions-Policy\", function () { pm.response.to.have.header(\"Permissions-Policy\"); });",
+                  "pm.test(\"CSP của API chặn mọi tài nguyên\", function () { pm.expect(pm.response.headers.get(\"Content-Security-Policy\")).to.include(\"default-src 'none'\"); });",
+                  "pm.test(\"Không cho lưu đệm phản hồi API\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Không lộ header Server\", function () { pm.expect(pm.response.headers.has(\"Server\")).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Ping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B2 Header bảo mật vẫn có ở phản hồi lỗi 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Lỗi 401 vẫn có header bảo mật\", function () { pm.response.to.have.header(\"X-Content-Type-Options\"); pm.response.to.have.header(\"Content-Security-Policy\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B3 CORS: origin được phép",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Được trả header cho origin hợp lệ\", function () { pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:3000\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Ping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B4 CORS: origin lạ không được cấp quyền",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Không có Access-Control-Allow-Origin cho origin lạ\", function () { pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Ping",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Ping"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B5 CORS preflight (OPTIONS) từ origin hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Preflight trả 200 hoặc 204\", function () { pm.expect([200,204]).to.include(pm.response.code); });",
+                  "pm.test(\"Cho phép origin, phương thức POST và header Authorization\", function () { pm.expect(pm.response.headers.get(\"Access-Control-Allow-Origin\")).to.eql(\"http://localhost:3000\"); pm.expect(pm.response.headers.get(\"Access-Control-Allow-Methods\")).to.include(\"POST\"); pm.expect((pm.response.headers.get(\"Access-Control-Allow-Headers\")||\"\").toLowerCase()).to.include(\"authorization\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:3000"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "content-type,authorization"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B6 CORS preflight từ origin lạ bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Không cấp quyền cho origin lạ\", function () { pm.expect(pm.response.headers.has(\"Access-Control-Allow-Origin\")).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "OPTIONS",
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://evil.example"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B7 SQL injection trong từ khoá tìm kiếm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Chuỗi tấn công chỉ là từ khoá: không khớp dòng nào, không lỗi 500\", function () { pm.expect(total).to.eql(0); pm.expect(items.length).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 5,\n  \"tu_khoa\": \"' OR '1'='1' --\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B8 SQL injection trong kỹ năng lọc",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Không khớp dòng nào, bảng không bị xoá\", function () { pm.expect(total).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 5,\n  \"ky_nang\": \"C#'; DROP TABLE nguoi_dung; --\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B9 SQL injection vào cột sắp xếp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 5,\n  \"sap_xep_theo\": \"ngay_tao; DROP TABLE nguoi_dung --\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B10 SQL injection trong đường dẫn",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/get-by-id/c-1'%20OR%201=1%20--",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "get-by-id",
+                "c-1'%20OR%201=1%20--"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B11 SQL injection khi đăng nhập",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Bị từ chối (400 hoặc 401), không có token\", function () { pm.expect([400,401]).to.include(pm.response.code); pm.expect(pm.response.text()).to.not.include(\"eyJ\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"admin' --\",\n  \"mat_khau\": \"bat-ky-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B12 Bảng người dùng vẫn nguyên sau các đòn tấn công",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Đăng nhập Admin vẫn được\", function () { pm.expect(pm.response.json().nguoi_dung.vai_tro).to.eql(\"Admin\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"admin\",\n  \"mat_khau\": \"Admin@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B13 XSS: tạo công ty có thẻ script trong tên",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "const ct = pm.response.json();",
+                  "pm.test(\"Tên đã được làm sạch, không còn thẻ script\", function () { pm.expect(ct.ten_cong_ty).to.not.include(\"<\"); pm.expect(ct.ten_cong_ty).to.not.include(\"alert\"); pm.expect(ct.ten_cong_ty).to.include(\"Cty XSS\"); });",
+                  "pm.test(\"Mô tả đã bỏ thẻ img nhưng giữ chữ\", function () { pm.expect(ct.mo_ta).to.not.include(\"<\"); pm.expect(ct.mo_ta).to.include(\"Mô tả sạch\"); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_xss\", ct.ma_cong_ty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"<script>alert(1)</script>Cty XSS {{hau_to}}\",\n  \"mo_ta\": \"<img src=x onerror=alert(1)>Mô tả sạch\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B14 XSS: tên chỉ toàn thẻ HTML thì bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"<b></b><i></i>\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B15 XSS: đăng ký với họ tên chứa thẻ HTML",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "const u = pm.response.json();",
+                  "pm.test(\"Họ tên đã được làm sạch\", function () { pm.expect(u.ho_ten).to.not.include(\"<\"); pm.expect(u.ho_ten).to.include(\"Nguyễn Văn XSS\"); });",
+                  "pm.collectionVariables.set(\"ma_nguoi_xss\", u.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"<img src=x onerror=alert(1)>Nguyễn Văn XSS\",\n  \"email\": \"pmxss{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmxss{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B16 Dọn: xoá công ty thử XSS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/{{ma_cong_ty_xss}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "{{ma_cong_ty_xss}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B17 Dọn: Admin xoá tài khoản thử XSS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_xss}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_xss}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -6425,6 +7146,14 @@
     },
     {
       "key": "thong_bao_quen",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_xss",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_xss",
       "value": ""
     }
   ]

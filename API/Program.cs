@@ -10,6 +10,8 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 // Logger tạm cho giai đoạn khởi động, trước khi đọc xong cấu hình
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 
@@ -139,11 +141,71 @@ try
         .AddCheck("self", () => HealthCheckResult.Healthy("API đang chạy."), tags: new[] { "live" })
         .AddCheck<DatabaseHealthCheck>("sqlserver", tags: new[] { "ready" });
 
+    // Ẩn header "Server: Kestrel" để không lộ công nghệ máy chủ
+    builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
+
+    // CORS: chỉ cho phép các địa chỉ web khai báo trong appsettings. Danh sách rỗng nghĩa là không mở cho ai.
+    var originChoPhep = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>();
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("Frontend", policy =>
+        {
+            if (originChoPhep.Length > 0)
+            {
+                policy.WithOrigins(originChoPhep)
+                      .AllowAnyHeader()
+                      .AllowAnyMethod()
+                      .SetPreflightMaxAge(TimeSpan.FromMinutes(10));
+            }
+        });
+    });
+
+    // Giới hạn tần suất theo địa chỉ IP, cửa sổ cố định 1 phút
+    var gioiHanToanCuc = builder.Configuration.GetValue<int>("RateLimit:GlobalPerMinute", 300);
+    var gioiHanXacThuc = builder.Configuration.GetValue<int>("RateLimit:AuthPerMinute", 10);
+
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+        // Mức chung cho mọi yêu cầu
+        options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "khong-ro",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = gioiHanToanCuc,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+
+        // Mức chặt hơn cho đăng ký, đăng nhập, quên và đặt lại mật khẩu (chống dò mật khẩu)
+        options.AddPolicy("xac-thuc", ctx =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "khong-ro",
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = gioiHanXacThuc,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueLimit = 0
+                }));
+
+        options.OnRejected = async (context, token) =>
+        {
+            if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var thoiGianCho))
+                context.HttpContext.Response.Headers.RetryAfter = ((int)thoiGianCho.TotalSeconds).ToString();
+
+            await GhiLoiAsync(context.HttpContext, StatusCodes.Status429TooManyRequests,
+                "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau.");
+        };
+    });
     var app = builder.Build();
 
     app.UseSerilogRequestLogging();                 // mỗi request một dòng log: phương thức, đường dẫn, mã, thời gian
     app.UseMiddleware<ExceptionMiddleware>();
     app.UseMiddleware<SecurityHeadersMiddleware>();
+    app.UseCors("Frontend");                          
+    app.UseRateLimiter();
 
     if (app.Environment.IsDevelopment()
         || string.Equals(config["Swagger:Enabled"], "true", StringComparison.OrdinalIgnoreCase))

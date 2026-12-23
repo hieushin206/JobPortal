@@ -24,7 +24,7 @@ public class NguoiDungBusiness : INguoiDungBusiness
         if (r.vai_tro != "Applicant" && r.vai_tro != "Employer")
             throw AppException.BadRequest("Vai trò không hợp lệ. Chỉ được đăng ký Applicant hoặc Employer.");
 
-        var hoTen = (r.ho_ten ?? "").Trim();
+        var hoTen = InputSanitizer.LamSach(r.ho_ten);
         if (hoTen.Length == 0)
             throw AppException.BadRequest("Họ tên không được để trống.");
 
