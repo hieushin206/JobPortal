@@ -85,4 +85,57 @@ public class JobController : ControllerBase
         await _tin.XoaAsync(User.LayNguoiHienTai(), id);
         return NoContent();
     }
+    /// <summary>Gửi tin đi duyệt (Draft hoặc Rejected sang Pending). Chủ tin hoặc Admin.</summary>
+    [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [HttpPost("{id}/submit")]
+    [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> GuiDuyet(string id)
+    {
+        return Ok(await _tin.GuiDuyetAsync(User.LayNguoiHienTai(), id));
+    }
+
+    /// <summary>Duyệt tin đang chờ (Pending sang Published). Chỉ Admin.</summary>
+    [Authorize(Roles = VaiTro.Admin)]
+    [HttpPost("{id}/approve")]
+    [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Duyet(string id)
+    {
+        return Ok(await _tin.DuyetAsync(User.LayNguoiHienTai(), id));
+    }
+
+    /// <summary>Từ chối tin đang chờ (Pending sang Rejected), bắt buộc có lý do. Chỉ Admin.</summary>
+    [Authorize(Roles = VaiTro.Admin)]
+    [HttpPost("{id}/reject")]
+    [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> TuChoi(string id, [FromBody] TuChoiTinRequest request)
+    {
+        return Ok(await _tin.TuChoiAsync(User.LayNguoiHienTai(), id, request.ly_do));
+    }
+
+    /// <summary>Đóng tin đang đăng (Published sang Closed). Chủ tin hoặc Admin.</summary>
+    [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [HttpPost("{id}/close")]
+    [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Dong(string id)
+    {
+        return Ok(await _tin.DongAsync(User.LayNguoiHienTai(), id));
+    }
 }

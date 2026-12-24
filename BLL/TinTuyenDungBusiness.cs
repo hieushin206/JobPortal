@@ -60,9 +60,6 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         KiemTra(r);
         GanDuLieu(tin, r);
 
-        // Sửa tin đã đăng thì phải được duyệt lại
-        if (tin.trang_thai == TrangThaiTin.Published)
-            tin.trang_thai = TrangThaiTin.Pending;
 
         if (await _tin.CapNhatAsync(tin) == 0)
             throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
@@ -121,7 +118,95 @@ public class TinTuyenDungBusiness : ITinTuyenDungBusiness
         var kq = await _tin.TimKiemQuanLyAsync(maNguoiTao, r);
         return PhanTrang.Tao(kq.Items, kq.Total, r.page, r.pageSize);
     }
+    /// <summary>Gửi duyệt: Draft hoặc Rejected sang Pending. Chủ tin hoặc Admin.</summary>
+    public async Task<TinTuyenDung> GuiDuyetAsync(NguoiHienTai nguoi, string ma)
+    {
+        var tin = await LayTinAsync(ma);
 
+        // Kiểm tra quyền sở hữu trước trạng thái để người lạ không dò được trạng thái tin
+        PhanQuyen.YeuCauChuSoHuuHoacAdmin(nguoi, tin.ma_nguoi_tao, "Bạn chỉ được gửi duyệt tin của mình.");
+
+        if (tin.trang_thai != TrangThaiTin.Draft && tin.trang_thai != TrangThaiTin.Rejected)
+            throw AppException.Conflict("Chỉ tin ở trạng thái Nháp hoặc Bị từ chối mới được gửi duyệt.");
+        if (DaQuaHan(tin))
+            throw AppException.BadRequest("Hạn nộp hồ sơ đã qua. Hãy cập nhật hạn nộp trước khi gửi duyệt.");
+        if (await _congTy.LayTheoIdAsync(tin.ma_cong_ty) == null)
+            throw AppException.BadRequest("Công ty của tin này không còn tồn tại.");
+
+        return await ChuyenAsync(ma, tin.trang_thai, TrangThaiTin.Pending, null);
+    }
+
+    /// <summary>Duyệt: Pending sang Published. Chỉ Admin.</summary>
+    public async Task<TinTuyenDung> DuyetAsync(NguoiHienTai nguoi, string ma)
+    {
+        YeuCauAdmin(nguoi);
+        var tin = await LayTinAsync(ma);
+
+        if (tin.trang_thai != TrangThaiTin.Pending)
+            throw AppException.Conflict("Chỉ duyệt được tin đang chờ duyệt.");
+        if (DaQuaHan(tin))
+            throw AppException.Conflict("Tin đã quá hạn nộp hồ sơ nên không thể duyệt.");
+
+        return await ChuyenAsync(ma, TrangThaiTin.Pending, TrangThaiTin.Published, null);
+    }
+
+    /// <summary>Từ chối: Pending sang Rejected, bắt buộc có lý do. Chỉ Admin.</summary>
+    public async Task<TinTuyenDung> TuChoiAsync(NguoiHienTai nguoi, string ma, string lyDo)
+    {
+        YeuCauAdmin(nguoi);
+
+        var lyDoSach = InputSanitizer.LamSach(lyDo);
+        if (lyDoSach.Length == 0)
+            throw AppException.BadRequest("Vui lòng nhập lý do từ chối.");
+
+        var tin = await LayTinAsync(ma);
+        if (tin.trang_thai != TrangThaiTin.Pending)
+            throw AppException.Conflict("Chỉ từ chối được tin đang chờ duyệt.");
+
+        return await ChuyenAsync(ma, TrangThaiTin.Pending, TrangThaiTin.Rejected, lyDoSach);
+    }
+
+    /// <summary>Đóng tin: Published sang Closed. Chủ tin hoặc Admin.</summary>
+    public async Task<TinTuyenDung> DongAsync(NguoiHienTai nguoi, string ma)
+    {
+        var tin = await LayTinAsync(ma);
+        PhanQuyen.YeuCauChuSoHuuHoacAdmin(nguoi, tin.ma_nguoi_tao, "Bạn chỉ được đóng tin của mình.");
+
+        if (tin.trang_thai != TrangThaiTin.Published)
+            throw AppException.Conflict("Chỉ đóng được tin đang đăng công khai.");
+
+        return await ChuyenAsync(ma, TrangThaiTin.Published, TrangThaiTin.Closed, null);
+    }
+
+    private async Task<TinTuyenDung> LayTinAsync(string ma)
+    {
+        var tin = await _tin.LayTheoIdAsync(ma);
+        if (tin == null)
+            throw AppException.NotFound("Không tìm thấy tin tuyển dụng.");
+        return tin;
+    }
+
+    /// <summary>Chuyển trạng thái nguyên tử: nếu tin đã bị người khác đổi trong lúc này thì báo 409.</summary>
+    private async Task<TinTuyenDung> ChuyenAsync(string ma, string tu, string den, string lyDo)
+    {
+        if (await _tin.ChuyenTrangThaiAsync(ma, tu, den, lyDo) == 0)
+            throw AppException.Conflict("Trạng thái tin vừa được thay đổi bởi người khác. Hãy tải lại rồi thử lại.");
+        return await _tin.LayTheoIdAsync(ma);
+    }
+
+    private static void YeuCauAdmin(NguoiHienTai nguoi)
+    {
+        if (nguoi == null || !nguoi.LaAdmin)
+            throw AppException.Forbidden("Chỉ Admin mới được thực hiện thao tác này.");
+    }
+
+    // han_nop được lưu theo giờ UTC nhưng đọc từ CSDL ra có Kind là Unspecified,
+    // nên phải gán Kind = Utc, không dùng ToUniversalTime() (sẽ hiểu nhầm là giờ máy).
+    private static bool DaQuaHan(TinTuyenDung tin)
+    {
+        return tin.han_nop.HasValue
+            && DateTime.SpecifyKind(tin.han_nop.Value, DateTimeKind.Utc) <= DateTime.UtcNow;
+    }
     private static void KiemTra(TinTuyenDungRequest r)
     {
         if (r.luong_toi_thieu.HasValue && r.luong_toi_da.HasValue && r.luong_toi_thieu > r.luong_toi_da)

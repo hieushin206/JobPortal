@@ -15,4 +15,9 @@ public interface ITinTuyenDungRepository
 
     /// <summary>Màn hình quản lý: lọc theo chủ tin và trạng thái.</summary>
     Task<(List<TinTuyenDung> Items, long Total)> TimKiemQuanLyAsync(string maNguoiTao, TimKiemTinRequest r);
+    /// <summary>
+    /// Chuyển trạng thái có điều kiện: chỉ chuyển khi tin đang đúng trạng thái "từ".
+    /// Trả về số dòng đổi (0 nghĩa là tin không còn ở trạng thái đó, ví dụ vừa bị người khác đổi).
+    /// </summary>
+    Task<int> ChuyenTrangThaiAsync(string ma, string tuTrangThai, string denTrangThai, string lyDoTuChoi);
 }

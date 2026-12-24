@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "b1cbe3a2-22d4-40a5-8ee9-69d0f7118bfc",
+    "_postman_id": "15f196ab-388e-496c-8093-f76b126b8fd4",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60379179",
-    "_collection_link": "https://go.postman.co/collection/60379179-b1cbe3a2-22d4-40a5-8ee9-69d0f7118bfc?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60379179-15f196ab-388e-496c-8093-f76b126b8fd4?source=collection_link"
   },
   "item": [
     {
@@ -7555,6 +7555,1793 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "11. Quy trình đăng và duyệt tin (Draft, Pending, Published, Rejected, Closed)",
+      "item": [
+        {
+          "name": "W1 Employer tạo công ty thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_w\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Quy trình duyệt\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W2 Employer tạo tin: mới tạo là Draft, chưa có lý do từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });",
+                  "pm.test(\"Chưa có lý do từ chối và chưa có ngày đăng\", function () { const t = pm.response.json(); pm.expect(t.ly_do_tu_choi).to.eql(null); pm.expect(t.ngay_dang).to.eql(null); });",
+                  "pm.collectionVariables.set(\"ma_tin_w\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_w}}\",\n  \"tieu_de\": \"Quy trinh duyet {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W3 Admin duyệt tin còn Draft (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W4 Đóng tin còn Draft (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "close"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W5 Employer khác gửi duyệt tin của người khác (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer_2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W6 Applicant gửi duyệt (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ung_vien}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W7 Khách gửi duyệt (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W8 Gửi duyệt tin không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/j-khong-ton-tai/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "j-khong-ton-tai",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W9 Employer gửi duyệt: Draft sang Pending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W10 Gửi duyệt lần hai khi đang Pending (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W11 Employer tự duyệt tin của mình (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W12 Applicant duyệt tin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ung_vien}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W13 Khách duyệt tin (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W14 Admin duyệt tin không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/j-khong-ton-tai/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "j-khong-ton-tai",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W15 Tin Pending chưa công khai: khách xem là 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/get-by-id/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "get-by-id",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W16 Tin Pending không có trong tìm kiếm công khai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Không thấy tin chờ duyệt\", function () { pm.expect(total).to.eql(0); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 5,\n  \"tu_khoa\": \"Quy trinh duyet {{hau_to}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W17 Admin xem hàng đợi chờ duyệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Tin vừa gửi nằm trong hàng đợi, mọi dòng đều là Pending\", function () { pm.expect(total).to.be.at.least(1); pm.expect(items.some(function (x) { return x.ma_tin === pm.collectionVariables.get(\"ma_tin_w\"); })).to.eql(true); items.forEach(function (x) { pm.expect(x.trang_thai).to.eql(\"Pending\"); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50,\n  \"trang_thai\": \"Pending\",\n  \"tu_khoa\": \"Quy trinh duyet {{hau_to}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/manage-search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "manage-search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W18 Admin từ chối không có lý do (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W19 Lý do chỉ toàn thẻ HTML (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ly_do\": \"<b></b>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W20 Employer từ chối tin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ly_do\": \"Thử quyền\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W21 Admin từ chối có lý do: Pending sang Rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Rejected\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Rejected\"); });",
+                  "pm.test(\"Lý do được lưu và đã làm sạch thẻ HTML\", function () { pm.expect(pm.response.json().ly_do_tu_choi).to.eql(\"Thiếu thông tin lương\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ly_do\": \"Thiếu thông tin <b>lương</b>\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W22 Từ chối lần hai khi đã Rejected (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ly_do\": \"Lần hai\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/reject",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "reject"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W23 Chủ tin xem được lý do bị từ chối",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Rejected\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Rejected\"); });",
+                  "pm.test(\"Thấy lý do\", function () { pm.expect(pm.response.json().ly_do_tu_choi).to.eql(\"Thiếu thông tin lương\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/get-by-id/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "get-by-id",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W24 Sửa tin bị từ chối: vẫn là Rejected, chưa tự gửi duyệt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Rejected\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Rejected\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_w}}\",\n  \"tieu_de\": \"Quy trinh duyet {{hau_to}}\",\n  \"mo_ta\": \"Đã bổ sung thông tin lương\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/update-job/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "update-job",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W25 Gửi duyệt lại: Rejected sang Pending, xoá lý do cũ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });",
+                  "pm.test(\"Lý do cũ đã được xoá\", function () { pm.expect(pm.response.json().ly_do_tu_choi).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W26 Admin duyệt: Pending sang Published, có ngày đăng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });",
+                  "const t = pm.response.json();",
+                  "pm.test(\"Có ngày đăng, không còn lý do từ chối\", function () { pm.expect(t.ngay_dang).to.be.a(\"string\"); pm.expect(t.ly_do_tu_choi).to.eql(null); });",
+                  "pm.collectionVariables.set(\"ngay_dang_w\", t.ngay_dang);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W27 Tin đã đăng: khách xem được",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/get-by-id/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "get-by-id",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W28 Tin đã đăng có trong tìm kiếm công khai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Thấy tin đã đăng\", function () { pm.expect(total).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 5,\n  \"tu_khoa\": \"Quy trinh duyet {{hau_to}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "search"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W29 Duyệt lần hai khi đã Published (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W30 Sửa tin đang đăng: quay về Pending để duyệt lại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_w}}\",\n  \"tieu_de\": \"Quy trinh duyet {{hau_to}}\",\n  \"mo_ta\": \"Nội dung đã sửa sau khi đăng\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/update-job/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "update-job",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W31 Tin quay về Pending: khách xem lại là 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/get-by-id/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "get-by-id",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W32 Admin duyệt lại: ngày đăng giữ nguyên lần đầu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });",
+                  "pm.test(\"ngay_dang không đổi so với lần duyệt đầu\", function () { pm.expect(pm.response.json().ngay_dang).to.eql(pm.collectionVariables.get(\"ngay_dang_w\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "approve"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W33 Employer khác đóng tin của người khác (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer_2}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "close"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W34 Chủ tin đóng tin: Published sang Closed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Closed\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Closed\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "close"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W35 Đóng lần hai khi đã Closed (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "close"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W36 Sửa tin đã đóng (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_w}}\",\n  \"tieu_de\": \"Quy trinh duyet {{hau_to}}\",\n  \"mo_ta\": \"Sửa tin đã đóng\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/update-job/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "update-job",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W37 Gửi duyệt tin đã đóng (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 409\", function () { pm.response.to.have.status(409); });",
+                  "pm.test(\"JSON lỗi có status = 409\", function () { pm.expect(pm.response.json().status).to.eql(409); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W38 Tin đã đóng: khách xem là 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/get-by-id/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "get-by-id",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W39 Dọn: Employer xoá tin thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_w}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "W40 Dọn: Employer xoá công ty thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/{{ma_cong_ty_w}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "{{ma_cong_ty_w}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -7620,6 +9407,18 @@
     },
     {
       "key": "ma_nguoi_xss",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_w",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_w",
+      "value": ""
+    },
+    {
+      "key": "ngay_dang_w",
       "value": ""
     }
   ]

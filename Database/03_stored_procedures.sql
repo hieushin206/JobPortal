@@ -287,8 +287,7 @@ CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_cap_nhat
     @loai_hinh       NVARCHAR(50)   = NULL,
     @luong_toi_thieu DECIMAL(18,2)  = NULL,
     @luong_toi_da    DECIMAL(18,2)  = NULL,
-    @han_nop         DATETIME2(3)   = NULL,
-    @trang_thai      VARCHAR(20)
+    @han_nop         DATETIME2(3)   = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -296,8 +295,31 @@ BEGIN
     SET ma_cong_ty = @ma_cong_ty, tieu_de = @tieu_de, mo_ta = @mo_ta, yeu_cau = @yeu_cau,
         ky_nang = @ky_nang, dia_diem = @dia_diem, loai_hinh = @loai_hinh,
         luong_toi_thieu = @luong_toi_thieu, luong_toi_da = @luong_toi_da,
-        han_nop = @han_nop, trang_thai = @trang_thai, ngay_cap_nhat = SYSUTCDATETIME()
-    WHERE ma_tin = @ma_tin AND da_xoa = 0;
+        han_nop = @han_nop,
+        -- Sửa tin đang đăng thì phải được duyệt lại. Quyết định ngay trong câu UPDATE
+        -- để không ghi đè nếu Admin vừa đổi trạng thái giữa lúc đọc và lúc ghi.
+        trang_thai = CASE WHEN trang_thai = 'Published' THEN 'Pending' ELSE trang_thai END,
+        ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_tin = @ma_tin AND da_xoa = 0 AND trang_thai <> 'Closed';
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_chuyen_trang_thai
+    @ma_tin         VARCHAR(50),
+    @tu_trang_thai  VARCHAR(20),
+    @den_trang_thai VARCHAR(20),
+    @ly_do_tu_choi  NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.tin_tuyen_dung
+    SET trang_thai    = @den_trang_thai,
+        ly_do_tu_choi = CASE WHEN @den_trang_thai = 'Rejected' THEN @ly_do_tu_choi ELSE NULL END,
+        -- ngay_dang là ngày đăng lần đầu, các lần duyệt lại không đổi
+        ngay_dang     = CASE WHEN @den_trang_thai = 'Published' THEN ISNULL(ngay_dang, SYSUTCDATETIME()) ELSE ngay_dang END,
+        ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_tin = @ma_tin AND da_xoa = 0 AND trang_thai = @tu_trang_thai;
     SELECT @@ROWCOUNT AS so_dong;
 END
 GO

@@ -10,4 +10,8 @@ public interface ITinTuyenDungBusiness
     Task XoaAsync(NguoiHienTai nguoi, string ma);
     Task<ResponseModel> TimKiemCongKhaiAsync(TimKiemTinRequest r);
     Task<ResponseModel> TimKiemQuanLyAsync(NguoiHienTai nguoi, string maNguoiTaoLoc, TimKiemTinRequest r);
+    Task<TinTuyenDung> GuiDuyetAsync(NguoiHienTai nguoi, string ma);
+    Task<TinTuyenDung> DuyetAsync(NguoiHienTai nguoi, string ma);
+    Task<TinTuyenDung> TuChoiAsync(NguoiHienTai nguoi, string ma, string lyDo);
+    Task<TinTuyenDung> DongAsync(NguoiHienTai nguoi, string ma);
 }

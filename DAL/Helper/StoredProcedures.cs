@@ -29,6 +29,7 @@ public static class StoredProcedures
     public const string TinTuyenDungCapNhat = "usp_tin_tuyen_dung_cap_nhat";
     public const string TinTuyenDungLayTheoId = "usp_tin_tuyen_dung_lay_theo_id";
     public const string TinTuyenDungDatTrangThai = "usp_tin_tuyen_dung_dat_trang_thai";
+    public const string TinTuyenDungChuyenTrangThai = "usp_tin_tuyen_dung_chuyen_trang_thai";
     public const string TinTuyenDungXoaMem = "usp_tin_tuyen_dung_xoa_mem";
     public const string TinTuyenDungTimKiem = "usp_tin_tuyen_dung_tim_kiem";
 

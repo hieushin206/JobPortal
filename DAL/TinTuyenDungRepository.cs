@@ -48,8 +48,7 @@ public class TinTuyenDungRepository : ITinTuyenDungRepository
             t.loai_hinh,
             t.luong_toi_thieu,
             t.luong_toi_da,
-            t.han_nop,
-            t.trang_thai
+            t.han_nop
         });
     }
 
@@ -67,6 +66,17 @@ public class TinTuyenDungRepository : ITinTuyenDungRepository
             new { ma_tin = ma, trang_thai = trangThai, ly_do_tu_choi = lyDoTuChoi });
     }
 
+    public async Task<int> ChuyenTrangThaiAsync(string ma, string tuTrangThai, string denTrangThai, string lyDoTuChoi)
+    {
+        using var conn = _factory.CreateConnection();
+        return await conn.ExecuteScalarSpAsync<int>(StoredProcedures.TinTuyenDungChuyenTrangThai, new
+        {
+            ma_tin = ma,
+            tu_trang_thai = tuTrangThai,
+            den_trang_thai = denTrangThai,
+            ly_do_tu_choi = lyDoTuChoi
+        });
+    }
     public async Task<int> XoaMemAsync(string ma)
     {
         using var conn = _factory.CreateConnection();
