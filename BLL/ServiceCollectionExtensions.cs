@@ -20,6 +20,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IPasswordService, PasswordService>();
         services.AddScoped<INguoiDungBusiness, NguoiDungBusiness>();
         services.AddSingleton<ITokenService, TokenService>();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        services.AddScoped<IUngVienBusiness, UngVienBusiness>();
+        services.AddScoped<IHoSoCvBusiness, HoSoCvBusiness>();
         return services;
     }
 }

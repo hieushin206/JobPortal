@@ -536,3 +536,150 @@ BEGIN
     SELECT @so_dong AS so_dong;
 END
 GO
+/* ===== Việc 12.2: hồ sơ ứng viên và CV ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_ung_vien_lay_theo_nguoi_dung
+    @ma_nguoi_dung VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT ma_ung_vien, ma_nguoi_dung, ho_ten, so_dien_thoai, dia_chi, tieu_de_ho_so, ky_nang,
+           so_nam_kinh_nghiem, dia_diem_mong_muon, luong_mong_muon, gioi_thieu, ngay_tao, ngay_cap_nhat
+    FROM dbo.ung_vien
+    WHERE ma_nguoi_dung = @ma_nguoi_dung;
+END
+GO
+
+/* Tạo mới hoặc cập nhật hồ sơ của một người dùng (mỗi người dùng một hồ sơ). */
+CREATE OR ALTER PROCEDURE dbo.usp_ung_vien_luu
+    @ma_ung_vien        VARCHAR(50),
+    @ma_nguoi_dung      VARCHAR(50),
+    @ho_ten             NVARCHAR(150),
+    @so_dien_thoai      VARCHAR(30)    = NULL,
+    @dia_chi            NVARCHAR(250)  = NULL,
+    @tieu_de_ho_so      NVARCHAR(200)  = NULL,
+    @ky_nang            NVARCHAR(500)  = NULL,
+    @so_nam_kinh_nghiem INT            = 0,
+    @dia_diem_mong_muon NVARCHAR(150)  = NULL,
+    @luong_mong_muon    DECIMAL(18,2)  = NULL,
+    @gioi_thieu         NVARCHAR(MAX)  = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    -- UPDLOCK + HOLDLOCK: hai lần lưu đồng thời của cùng một người không cùng chèn trùng
+    UPDATE dbo.ung_vien WITH (UPDLOCK, HOLDLOCK)
+    SET ho_ten = @ho_ten, so_dien_thoai = @so_dien_thoai, dia_chi = @dia_chi,
+        tieu_de_ho_so = @tieu_de_ho_so, ky_nang = @ky_nang, so_nam_kinh_nghiem = @so_nam_kinh_nghiem,
+        dia_diem_mong_muon = @dia_diem_mong_muon, luong_mong_muon = @luong_mong_muon,
+        gioi_thieu = @gioi_thieu, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_nguoi_dung = @ma_nguoi_dung;
+
+    IF @@ROWCOUNT = 0
+        INSERT INTO dbo.ung_vien (ma_ung_vien, ma_nguoi_dung, ho_ten, so_dien_thoai, dia_chi, tieu_de_ho_so,
+                                  ky_nang, so_nam_kinh_nghiem, dia_diem_mong_muon, luong_mong_muon, gioi_thieu)
+        VALUES (@ma_ung_vien, @ma_nguoi_dung, @ho_ten, @so_dien_thoai, @dia_chi, @tieu_de_ho_so,
+                @ky_nang, @so_nam_kinh_nghiem, @dia_diem_mong_muon, @luong_mong_muon, @gioi_thieu);
+
+    COMMIT TRAN;
+END
+GO
+
+/* Tạo CV, kiểm tra giới hạn số CV ngay trong giao dịch. Trả 1 nếu đã tạo, 0 nếu đã đủ số lượng tối đa. */
+CREATE OR ALTER PROCEDURE dbo.usp_ho_so_cv_tao
+    @ma_cv         VARCHAR(50),
+    @ma_ung_vien   VARCHAR(50),
+    @ten_cv        NVARCHAR(200),
+    @ten_file_goc  NVARCHAR(260),
+    @ten_file_luu  VARCHAR(100),
+    @loai_noi_dung VARCHAR(100),
+    @dung_luong    BIGINT,
+    @toi_da        INT = 10
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    -- Khoá dòng ứng viên để hai lần tải đồng thời không cùng vượt giới hạn
+    DECLARE @khoa VARCHAR(50);
+    SELECT @khoa = ma_ung_vien FROM dbo.ung_vien WITH (UPDLOCK, HOLDLOCK) WHERE ma_ung_vien = @ma_ung_vien;
+
+    IF (SELECT COUNT(*) FROM dbo.ho_so_cv WHERE ma_ung_vien = @ma_ung_vien AND da_xoa = 0) >= @toi_da
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT CAST(0 AS INT) AS da_tao;
+        RETURN;
+    END
+
+    INSERT INTO dbo.ho_so_cv (ma_cv, ma_ung_vien, ten_cv, ten_file_goc, ten_file_luu, loai_noi_dung, dung_luong)
+    VALUES (@ma_cv, @ma_ung_vien, @ten_cv, @ten_file_goc, @ten_file_luu, @loai_noi_dung, @dung_luong);
+
+    COMMIT TRAN;
+    SELECT CAST(1 AS INT) AS da_tao;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_ho_so_cv_dem
+    @ma_ung_vien VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT COUNT(*) AS so_cv FROM dbo.ho_so_cv WHERE ma_ung_vien = @ma_ung_vien AND da_xoa = 0;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_ho_so_cv_liet_ke
+    @ma_ung_vien VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT ma_cv, ma_ung_vien, ten_cv, ten_file_goc, loai_noi_dung, dung_luong, ngay_tao
+    FROM dbo.ho_so_cv
+    WHERE ma_ung_vien = @ma_ung_vien AND da_xoa = 0
+    ORDER BY ngay_tao DESC;
+END
+GO
+
+/* Lấy một CV kèm mã người dùng sở hữu và cờ da_xoa, để tầng BLL kiểm tra quyền tải. */
+CREATE OR ALTER PROCEDURE dbo.usp_ho_so_cv_lay_theo_id
+    @ma_cv VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT c.ma_cv, c.ma_ung_vien, c.ten_cv, c.ten_file_goc, c.ten_file_luu, c.loai_noi_dung,
+           c.dung_luong, c.da_xoa, c.ngay_tao, u.ma_nguoi_dung
+    FROM dbo.ho_so_cv c
+    JOIN dbo.ung_vien u ON u.ma_ung_vien = c.ma_ung_vien
+    WHERE c.ma_cv = @ma_cv;
+END
+GO
+
+/* Xoá mềm: tệp vẫn được giữ vì CV có thể đang gắn với đơn ứng tuyển. */
+CREATE OR ALTER PROCEDURE dbo.usp_ho_so_cv_xoa_mem
+    @ma_cv VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.ho_so_cv SET da_xoa = 1 WHERE ma_cv = @ma_cv AND da_xoa = 0;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO
+
+/* Nhà tuyển dụng chỉ xem được CV được nộp kèm đơn ứng tuyển vào tin của chính mình. */
+CREATE OR ALTER PROCEDURE dbo.usp_ho_so_cv_nha_tuyen_dung_xem_duoc
+    @ma_cv         VARCHAR(50),
+    @ma_nguoi_dung VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT CASE WHEN EXISTS (
+        SELECT 1
+        FROM dbo.don_ung_tuyen d
+        JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+        WHERE d.ma_cv = @ma_cv AND t.ma_nguoi_tao = @ma_nguoi_dung AND t.da_xoa = 0
+    ) THEN 1 ELSE 0 END AS co_quyen;
+END
+GO

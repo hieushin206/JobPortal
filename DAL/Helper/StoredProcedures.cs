@@ -36,4 +36,16 @@ public static class StoredProcedures
     // ----- Dat lai mat khau (viec 9.3) -----
     public const string DatLaiMatKhauTao = "usp_dat_lai_mat_khau_tao";
     public const string DatLaiMatKhauHoanTat = "usp_dat_lai_mat_khau_hoan_tat";
+
+    // ung_vien
+    public const string UngVienLayTheoNguoiDung = "usp_ung_vien_lay_theo_nguoi_dung";
+    public const string UngVienLuu = "usp_ung_vien_luu";
+
+    // ho_so_cv
+    public const string HoSoCvTao = "usp_ho_so_cv_tao";
+    public const string HoSoCvDem = "usp_ho_so_cv_dem";
+    public const string HoSoCvLietKe = "usp_ho_so_cv_liet_ke";
+    public const string HoSoCvLayTheoId = "usp_ho_so_cv_lay_theo_id";
+    public const string HoSoCvXoaMem = "usp_ho_so_cv_xoa_mem";
+    public const string HoSoCvNhaTuyenDungXemDuoc = "usp_ho_so_cv_nha_tuyen_dung_xem_duoc";
 }

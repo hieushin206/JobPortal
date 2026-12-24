@@ -1,11 +1,11 @@
 {
   "info": {
-    "_postman_id": "15f196ab-388e-496c-8093-f76b126b8fd4",
+    "_postman_id": "e1ad55c6-9f1a-4c4b-8a19-9e2ea4e415c2",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60379179",
-    "_collection_link": "https://go.postman.co/collection/60379179-15f196ab-388e-496c-8093-f76b126b8fd4?source=collection_link"
+    "_collection_link": "https://go.postman.co/collection/60379179-e1ad55c6-9f1a-4c4b-8a19-9e2ea4e415c2?source=collection_link"
   },
   "item": [
     {
@@ -9342,6 +9342,1762 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "12. Hồ sơ ứng viên và CV (upload, tải về, phân quyền)",
+      "item": [
+        {
+          "name": "X1 Đăng ký tài khoản Applicant mới",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmcv{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmcv{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X2 Đăng nhập, lưu token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_cv\", j.token); pm.collectionVariables.set(\"ma_nguoi_cv\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmcv{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X3 Chưa có hồ sơ: xem hồ sơ là 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X4 Chưa có hồ sơ: tải CV bị chặn (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tieu_de",
+                  "value": "CV thử",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X5 Lưu hồ sơ thiếu họ tên (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"so_nam_kinh_nghiem\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X6 Lưu hồ sơ với số điện thoại sai (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Nguyễn Văn Postman\",\n  \"so_dien_thoai\": \"abc\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"C#, sql ,C#,, Docker\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Hà Nội\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Xin chào <script>alert(1)</script>an toàn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X7 Lưu hồ sơ hợp lệ: tạo mới, làm sạch dữ liệu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const u = pm.response.json();",
+                  "pm.test(\"Gắn đúng người đang đăng nhập, có mã ứng viên\", function () { pm.expect(u.ma_nguoi_dung).to.eql(pm.collectionVariables.get(\"ma_nguoi_cv\")); pm.expect(u.ma_ung_vien).to.be.a(\"string\").and.not.empty; });",
+                  "pm.test(\"Kỹ năng được chuẩn hoá: bỏ trùng, bỏ rỗng, cắt khoảng trắng\", function () { pm.expect(u.ky_nang).to.eql(\"C#,sql,Docker\"); });",
+                  "pm.test(\"Giới thiệu đã bỏ khối script\", function () { pm.expect(u.gioi_thieu).to.not.include(\"<\"); pm.expect(u.gioi_thieu).to.not.include(\"alert\"); pm.expect(u.gioi_thieu).to.include(\"an toàn\"); });",
+                  "pm.collectionVariables.set(\"ma_ung_vien_x\", u.ma_ung_vien);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Nguyễn Văn Postman\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"C#, sql ,C#,, Docker\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Hà Nội\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Xin chào <script>alert(1)</script>an toàn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X8 Lưu lần hai: cập nhật, giữ nguyên mã hồ sơ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const u = pm.response.json();",
+                  "pm.test(\"Vẫn là hồ sơ cũ, đã cập nhật\", function () { pm.expect(u.ma_ung_vien).to.eql(pm.collectionVariables.get(\"ma_ung_vien_x\")); pm.expect(u.tieu_de_ho_so).to.eql(\"Backend Developer\"); pm.expect(u.so_nam_kinh_nghiem).to.eql(4); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Nguyễn Văn Postman\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Backend Developer\",\n  \"ky_nang\": \"C#, sql ,C#,, Docker\",\n  \"so_nam_kinh_nghiem\": 4,\n  \"dia_diem_mong_muon\": \"Hà Nội\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Xin chào <script>alert(1)</script>an toàn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X9 Xem hồ sơ của mình",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Đúng hồ sơ\", function () { pm.expect(pm.response.json().ma_ung_vien).to.eql(pm.collectionVariables.get(\"ma_ung_vien_x\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X10 Employer xem hồ sơ ứng viên (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X11 Khách xem hồ sơ (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X12 Employer lưu hồ sơ ứng viên (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Nguyễn Văn Postman\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"C#, sql ,C#,, Docker\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Hà Nội\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Xin chào <script>alert(1)</script>an toàn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X13 Tải CV .pdf hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "const c = pm.response.json();",
+                  "pm.test(\"Thông tin CV đúng, loại nội dung do server quyết định\", function () { pm.expect(c.ten_cv).to.eql(\"CV Postman PDF\"); pm.expect(c.ten_file_goc).to.eql(\"cv-hop-le.pdf\"); pm.expect(c.loai_noi_dung).to.eql(\"application/pdf\"); pm.expect(c.dung_luong).to.be.above(0); });",
+                  "pm.test(\"Không lộ tên tệp nội bộ hay mã người dùng\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"ten_file_luu\"); pm.expect(t).to.not.include(\"ma_nguoi_dung\"); });",
+                  "pm.collectionVariables.set(\"ma_cv_pdf\", c.ma_cv);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tieu_de",
+                  "value": "CV Postman PDF",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X14 Tải CV .docx hợp lệ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "const c = pm.response.json();",
+                  "pm.test(\"Loại Word, tên CV lấy từ tên tệp khi không đặt tiêu đề\", function () { pm.expect(c.loai_noi_dung).to.include(\"wordprocessingml\"); pm.expect(c.ten_cv).to.eql(\"cv-hop-le.docx\"); });",
+                  "pm.collectionVariables.set(\"ma_cv_docx\", c.ma_cv);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.docx"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X15 Tải CV không đính kèm tệp (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tieu_de",
+                  "value": "Thiếu tệp",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X16 Tải tệp .txt (sai đuôi, 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "ghi-chu.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X17 Tệp .pdf giả: nội dung là văn bản (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-gia.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X18 Tệp .docx giả: là ZIP nhưng không phải Word (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-gia.docx"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X19 Tệp .pdf quá 5 MB (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-qua-lon.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X20 Employer tải CV lên (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X21 Khách tải CV lên (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X22 Liệt kê CV của mình: đúng 2 CV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const ds = pm.response.json();",
+                  "pm.test(\"Có đúng 2 CV vừa tải, mỗi CV đủ thông tin\", function () { pm.expect(ds.length).to.eql(2); ds.forEach(function (c) { pm.expect(c.ma_cv).to.be.a(\"string\"); pm.expect(c.dung_luong).to.be.above(0); }); });",
+                  "pm.test(\"Không lộ tên tệp nội bộ hay mã người dùng\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"ten_file_luu\"); pm.expect(t).to.not.include(\"ma_nguoi_dung\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X23 Chủ CV tải tệp .pdf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type đúng loại tệp\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đúng tên tệp gốc\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\"cv-hop-le.pdf\"); });",
+                  "pm.test(\"Không cho lưu đệm tệp riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Nội dung là PDF thật (bắt đầu bằng %PDF-)\", function () { pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X24 Chủ CV tải tệp .docx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type đúng loại tệp\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"wordprocessingml\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đúng tên tệp gốc\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\"cv-hop-le.docx\"); });",
+                  "pm.test(\"Không cho lưu đệm tệp riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_docx}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_docx}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X25 Khách tải CV (401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X26 Ứng viên khác tải CV của người khác (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ung_vien}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X27 Nhà tuyển dụng chưa có đơn ứng tuyển tải CV (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X28 Admin tải CV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Nội dung là PDF thật\", function () { pm.expect(pm.response.text().startsWith(\"%PDF-\")).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X29 Tải CV không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/cv-khong-ton-tai/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "cv-khong-ton-tai",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X30 Ứng viên khác xoá CV của người khác (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ung_vien}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X31 Employer xoá CV (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X32 Chủ CV xoá CV .pdf",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X33 Xoá lần hai (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X34 Chủ CV tải CV đã xoá (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X35 Admin vẫn tải được CV đã xoá mềm",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_pdf}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_pdf}}",
+                "download"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X36 Liệt kê lại: chỉ còn 1 CV",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Chỉ còn CV .docx\", function () { const ds = pm.response.json(); pm.expect(ds.length).to.eql(1); pm.expect(ds[0].ma_cv).to.eql(pm.collectionVariables.get(\"ma_cv_docx\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X37 Dọn: xoá CV .docx",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_cv}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes/{{ma_cv_docx}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes",
+                "{{ma_cv_docx}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "X38 Dọn: Admin xoá tài khoản thử",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_cv}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_cv}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -9378,6 +11134,22 @@
       "value": ""
     },
     {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "token_employer",
+      "value": ""
+    },
+    {
+      "key": "token_employer_2",
+      "value": ""
+    },
+    {
       "key": "ma_cong_ty_a",
       "value": ""
     },
@@ -9394,11 +11166,27 @@
       "value": ""
     },
     {
+      "key": "token_ung_vien",
+      "value": ""
+    },
+    {
       "key": "ma_admin",
       "value": ""
     },
     {
+      "key": "token_dat_lai",
+      "value": ""
+    },
+    {
+      "key": "token_dat_lai_moi",
+      "value": ""
+    },
+    {
       "key": "thong_bao_quen",
+      "value": ""
+    },
+    {
+      "key": "token_gia",
       "value": ""
     },
     {
@@ -9419,6 +11207,26 @@
     },
     {
       "key": "ngay_dang_w",
+      "value": ""
+    },
+    {
+      "key": "token_cv",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_cv",
+      "value": ""
+    },
+    {
+      "key": "ma_ung_vien_x",
+      "value": ""
+    },
+    {
+      "key": "ma_cv_pdf",
+      "value": ""
+    },
+    {
+      "key": "ma_cv_docx",
       "value": ""
     }
   ]

@@ -199,6 +199,13 @@ try
                 "Bạn gửi quá nhiều yêu cầu. Vui lòng thử lại sau.");
         };
     });
+    var thuMucLuuTru = Path.Combine(
+    builder.Environment.ContentRootPath,
+    builder.Configuration["Storage:RootPath"] ?? "uploads");
+    builder.Services.AddSingleton(new CauHinhLuuTru(
+        thuMucLuuTru,
+        builder.Configuration.GetValue<int>("Storage:MaxResumeMb", 5)));
+
     var app = builder.Build();
 
     app.UseSerilogRequestLogging();                 // mỗi request một dòng log: phương thức, đường dẫn, mã, thời gian
