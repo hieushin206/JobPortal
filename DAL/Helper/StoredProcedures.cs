@@ -48,4 +48,11 @@ public static class StoredProcedures
     public const string HoSoCvLayTheoId = "usp_ho_so_cv_lay_theo_id";
     public const string HoSoCvXoaMem = "usp_ho_so_cv_xoa_mem";
     public const string HoSoCvNhaTuyenDungXemDuoc = "usp_ho_so_cv_nha_tuyen_dung_xem_duoc";
+
+    // don_ung_tuyen
+    public const string DonUngTuyenNop = "usp_don_ung_tuyen_nop";
+    public const string DonUngTuyenLayTheoId = "usp_don_ung_tuyen_lay_theo_id";
+    public const string DonUngTuyenTimKiemCuaToi = "usp_don_ung_tuyen_tim_kiem_cua_toi";
+    public const string DonUngTuyenTimKiemQuanLy = "usp_don_ung_tuyen_tim_kiem_quan_ly";
+    public const string DonUngTuyenChuyenTrangThai = "usp_don_ung_tuyen_chuyen_trang_thai";
 }

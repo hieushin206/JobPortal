@@ -23,6 +23,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddScoped<IUngVienBusiness, UngVienBusiness>();
         services.AddScoped<IHoSoCvBusiness, HoSoCvBusiness>();
+        services.AddScoped<IDonUngTuyenBusiness, DonUngTuyenBusiness>();
         return services;
     }
 }

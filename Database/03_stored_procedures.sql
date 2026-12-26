@@ -683,3 +683,194 @@ BEGIN
     ) THEN 1 ELSE 0 END AS co_quyen;
 END
 GO
+/* ===== Việc 13.1: nộp đơn ứng tuyển ===== */
+
+/* Nộp đơn. Toàn bộ kiểm tra cuối cùng và việc ghi đơn, ghi thông báo nằm trong MỘT giao dịch.
+   Trả về một cột ket_qua: OK, TIN_KHONG_NHAN, CV_KHONG_HOP_LE hoặc DA_NOP. */
+CREATE OR ALTER PROCEDURE dbo.usp_don_ung_tuyen_nop
+    @ma_don             VARCHAR(50),
+    @ma_tin             VARCHAR(50),
+    @ma_ung_vien        VARCHAR(50),
+    @ma_cv              VARCHAR(50),
+    @thu_xin_viec       NVARCHAR(MAX)  = NULL,
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @bay_gio DATETIME2(3) = SYSUTCDATETIME();
+    DECLARE @ma_nguoi_nhan VARCHAR(50);
+
+    BEGIN TRAN;
+
+    -- 1. Tin phải đang Published, còn hạn, chưa xoá, công ty còn hoạt động.
+    --    HOLDLOCK giữ khoá đọc đến hết giao dịch nên tin không bị đóng giữa chừng.
+    SELECT @ma_nguoi_nhan = t.ma_nguoi_tao
+    FROM dbo.tin_tuyen_dung t WITH (HOLDLOCK)
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.ma_tin = @ma_tin AND t.da_xoa = 0 AND c.da_xoa = 0
+      AND t.trang_thai = 'Published'
+      AND (t.han_nop IS NULL OR t.han_nop >= @bay_gio);
+
+    IF @ma_nguoi_nhan IS NULL
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'TIN_KHONG_NHAN' AS ket_qua;
+        RETURN;
+    END
+
+    -- 2. CV phải thuộc về chính ứng viên này và chưa bị xoá
+    IF NOT EXISTS (SELECT 1 FROM dbo.ho_so_cv WITH (HOLDLOCK)
+                   WHERE ma_cv = @ma_cv AND ma_ung_vien = @ma_ung_vien AND da_xoa = 0)
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'CV_KHONG_HOP_LE' AS ket_qua;
+        RETURN;
+    END
+
+    -- 3. Chống nộp trùng: UPDLOCK + HOLDLOCK khoá cả khoảng khoá của chỉ mục duy nhất ux_don_tin_ung_vien,
+    --    nên hai lần nộp đồng thời của cùng một người vào cùng một tin không thể cùng qua bước này.
+    IF EXISTS (SELECT 1 FROM dbo.don_ung_tuyen WITH (UPDLOCK, HOLDLOCK)
+               WHERE ma_tin = @ma_tin AND ma_ung_vien = @ma_ung_vien)
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'DA_NOP' AS ket_qua;
+        RETURN;
+    END
+
+    INSERT INTO dbo.don_ung_tuyen (ma_don, ma_tin, ma_ung_vien, ma_cv, thu_xin_viec, trang_thai)
+    VALUES (@ma_don, @ma_tin, @ma_ung_vien, @ma_cv, @thu_xin_viec, 'Applied');
+
+    INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+    VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'application', @ma_don);
+
+    COMMIT TRAN;
+    SELECT 'OK' AS ket_qua;
+END
+GO
+
+/* Chi tiết một đơn, kèm mã người dùng của ứng viên và của chủ tin để BLL kiểm tra quyền xem.
+   Không lọc da_xoa của tin: ứng viên vẫn xem được đơn cũ dù tin đã bị xoá. */
+CREATE OR ALTER PROCEDURE dbo.usp_don_ung_tuyen_lay_theo_id
+    @ma_don VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT d.ma_don, d.ma_tin, t.tieu_de, c.ten_cong_ty,
+           t.ma_nguoi_tao AS ma_nguoi_tao_tin,
+           d.ma_ung_vien, u.ma_nguoi_dung AS ma_nguoi_dung_ung_vien, u.ho_ten AS ho_ten_ung_vien,
+           d.ma_cv, v.ten_cv, d.thu_xin_viec, d.trang_thai, d.ghi_chu_nha_tuyen_dung,
+           d.ngay_nop, d.ngay_cap_nhat
+    FROM dbo.don_ung_tuyen d
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    LEFT JOIN dbo.ho_so_cv v ON v.ma_cv = d.ma_cv
+    WHERE d.ma_don = @ma_don;
+END
+GO
+
+/* Đơn của chính ứng viên. Hai bảng kết quả: (1) tổng số, (2) dữ liệu của trang. */
+CREATE OR ALTER PROCEDURE dbo.usp_don_ung_tuyen_tim_kiem_cua_toi
+    @ma_ung_vien VARCHAR(50),
+    @trang_thai  VARCHAR(20) = NULL,
+    @offset      INT,
+    @size        INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.don_ung_tuyen d
+    WHERE d.ma_ung_vien = @ma_ung_vien
+      AND (@trang_thai IS NULL OR d.trang_thai = @trang_thai);
+
+    SELECT d.ma_don, d.ma_tin, t.tieu_de, c.ten_cong_ty, d.ma_cv, v.ten_cv,
+           d.trang_thai, d.ngay_nop, d.ngay_cap_nhat
+    FROM dbo.don_ung_tuyen d
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    LEFT JOIN dbo.ho_so_cv v ON v.ma_cv = d.ma_cv
+    WHERE d.ma_ung_vien = @ma_ung_vien
+      AND (@trang_thai IS NULL OR d.trang_thai = @trang_thai)
+    ORDER BY d.ngay_nop DESC, d.ma_don
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY;
+END
+GO
+
+/* Đơn vào các tin của nhà tuyển dụng. @ma_nguoi_tao = NULL nghĩa là Admin, xem tất cả. */
+CREATE OR ALTER PROCEDURE dbo.usp_don_ung_tuyen_tim_kiem_quan_ly
+    @ma_nguoi_tao VARCHAR(50)   = NULL,
+    @ma_tin       VARCHAR(50)   = NULL,
+    @trang_thai   VARCHAR(20)   = NULL,
+    @tu_khoa      NVARCHAR(MAX) = NULL,
+    @offset       INT,
+    @size         INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.don_ung_tuyen d
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+      AND (@ma_tin IS NULL OR d.ma_tin = @ma_tin)
+      AND (@trang_thai IS NULL OR d.trang_thai = @trang_thai)
+      AND (@tu_khoa IS NULL OR u.ho_ten LIKE @tu_khoa ESCAPE '\' OR t.tieu_de LIKE @tu_khoa ESCAPE '\')
+    OPTION (RECOMPILE);
+
+    SELECT d.ma_don, d.ma_tin, t.tieu_de, c.ten_cong_ty, d.ma_ung_vien, u.ho_ten AS ho_ten_ung_vien,
+           d.ma_cv, v.ten_cv, d.trang_thai, d.ngay_nop, d.ngay_cap_nhat
+    FROM dbo.don_ung_tuyen d
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    LEFT JOIN dbo.ho_so_cv v ON v.ma_cv = d.ma_cv
+    WHERE (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+      AND (@ma_tin IS NULL OR d.ma_tin = @ma_tin)
+      AND (@trang_thai IS NULL OR d.trang_thai = @trang_thai)
+      AND (@tu_khoa IS NULL OR u.ho_ten LIKE @tu_khoa ESCAPE '\' OR t.tieu_de LIKE @tu_khoa ESCAPE '\')
+    ORDER BY d.ngay_nop DESC, d.ma_don
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY
+    OPTION (RECOMPILE);
+END
+GO
+
+/* Chuyển trạng thái đơn theo kiểu "so sánh rồi đổi": chỉ đổi khi trạng thái hiện tại đúng bằng @tu_trang_thai.
+   Nếu hai người cùng đổi một đơn, người đến sau nhận so_dong = 0 và BLL trả 409.
+   Việc đổi trạng thái và ghi thông báo nằm trong cùng một giao dịch. */
+CREATE OR ALTER PROCEDURE dbo.usp_don_ung_tuyen_chuyen_trang_thai
+    @ma_don             VARCHAR(50),
+    @tu_trang_thai      VARCHAR(20),
+    @den_trang_thai     VARCHAR(20),
+    @ghi_chu            NVARCHAR(1000) = NULL,
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    UPDATE dbo.don_ung_tuyen
+    SET trang_thai = @den_trang_thai,
+        ghi_chu_nha_tuyen_dung = COALESCE(@ghi_chu, ghi_chu_nha_tuyen_dung),
+        ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_don = @ma_don AND trang_thai = @tu_trang_thai;
+
+    DECLARE @so_dong INT = @@ROWCOUNT;
+
+    IF @so_dong = 1
+        INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+        VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'application', @ma_don);
+
+    COMMIT TRAN;
+    SELECT @so_dong AS so_dong;
+END
+GO

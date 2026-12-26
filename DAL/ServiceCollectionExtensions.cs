@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ITinTuyenDungRepository, TinTuyenDungRepository>();
         services.AddScoped<IUngVienRepository, UngVienRepository>();
         services.AddScoped<IHoSoCvRepository, HoSoCvRepository>();
+        services.AddScoped<IDonUngTuyenRepository, DonUngTuyenRepository>();
         return services;
     }
 }
