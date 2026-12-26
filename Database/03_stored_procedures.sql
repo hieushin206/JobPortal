@@ -874,3 +874,246 @@ BEGIN
     SELECT @so_dong AS so_dong;
 END
 GO
+/* ===== Việc 13.2: lịch phỏng vấn ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_phong_van_dat_lich
+    @ma_phong_van       VARCHAR(50),
+    @ma_don             VARCHAR(50),
+    @thoi_gian_hen      DATETIME2(3),
+    @thoi_luong_phut    INT,
+    @hinh_thuc          VARCHAR(20),
+    @dia_diem           NVARCHAR(250)  = NULL,
+    @nguoi_phong_van    NVARCHAR(150)  = NULL,
+    @ma_nguoi_tao       VARCHAR(50),
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @ket_thuc DATETIME2(3) = DATEADD(MINUTE, @thoi_luong_phut, @thoi_gian_hen);
+
+    BEGIN TRAN;
+
+    -- 1. Đơn phải đang ở bước Sàng lọc hoặc Phỏng vấn (khoá để không bị đổi trạng thái giữa chừng)
+    IF NOT EXISTS (SELECT 1 FROM dbo.don_ung_tuyen WITH (UPDLOCK, HOLDLOCK)
+                   WHERE ma_don = @ma_don AND trang_thai IN ('Screening', 'Interview'))
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'DON_KHONG_HOP_LE' AS ket_qua;
+        RETURN;
+    END
+
+    -- 2. Chống trùng lịch: hai khoảng chồng nhau khi A.bắt_đầu < B.kết_thúc và A.kết_thúc > B.bắt_đầu.
+    --    Hai buổi nối đuôi nhau KHÔNG bị tính là trùng.
+    --    UPDLOCK + HOLDLOCK khoá cả khoảng khoá của nhà tuyển dụng này, nên hai lần đặt đồng thời
+    --    của cùng một người không thể cùng qua bước kiểm tra.
+    IF EXISTS (SELECT 1 FROM dbo.phong_van WITH (UPDLOCK, HOLDLOCK)
+               WHERE ma_nguoi_tao = @ma_nguoi_tao AND trang_thai = 'Scheduled'
+                 AND thoi_gian_hen < @ket_thuc
+                 AND DATEADD(MINUTE, thoi_luong_phut, thoi_gian_hen) > @thoi_gian_hen)
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'TRUNG_LICH' AS ket_qua;
+        RETURN;
+    END
+
+    INSERT INTO dbo.phong_van (ma_phong_van, ma_don, thoi_gian_hen, thoi_luong_phut, hinh_thuc, dia_diem,
+                               nguoi_phong_van, trang_thai, ma_nguoi_tao)
+    VALUES (@ma_phong_van, @ma_don, @thoi_gian_hen, @thoi_luong_phut, @hinh_thuc, @dia_diem,
+            @nguoi_phong_van, 'Scheduled', @ma_nguoi_tao);
+
+    -- Đơn đang Sàng lọc thì tự chuyển sang Phỏng vấn
+    UPDATE dbo.don_ung_tuyen
+    SET trang_thai = 'Interview', ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_don = @ma_don AND trang_thai = 'Screening';
+
+    INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+    VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'interview', @ma_phong_van);
+
+    COMMIT TRAN;
+    SELECT 'OK' AS ket_qua;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phong_van_doi_lich
+    @ma_phong_van       VARCHAR(50),
+    @thoi_gian_hen      DATETIME2(3),
+    @thoi_luong_phut    INT,
+    @hinh_thuc          VARCHAR(20),
+    @dia_diem           NVARCHAR(250)  = NULL,
+    @nguoi_phong_van    NVARCHAR(150)  = NULL,
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @ket_thuc DATETIME2(3) = DATEADD(MINUTE, @thoi_luong_phut, @thoi_gian_hen);
+    DECLARE @ma_nguoi_tao VARCHAR(50);
+
+    BEGIN TRAN;
+
+    SELECT @ma_nguoi_tao = ma_nguoi_tao
+    FROM dbo.phong_van WITH (UPDLOCK, HOLDLOCK)
+    WHERE ma_phong_van = @ma_phong_van AND trang_thai = 'Scheduled';
+
+    IF @ma_nguoi_tao IS NULL
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'KHONG_CON_HEN' AS ket_qua;
+        RETURN;
+    END
+
+    -- Bỏ qua chính buổi đang đổi khi kiểm tra trùng
+    IF EXISTS (SELECT 1 FROM dbo.phong_van WITH (UPDLOCK, HOLDLOCK)
+               WHERE ma_nguoi_tao = @ma_nguoi_tao AND trang_thai = 'Scheduled'
+                 AND ma_phong_van <> @ma_phong_van
+                 AND thoi_gian_hen < @ket_thuc
+                 AND DATEADD(MINUTE, thoi_luong_phut, thoi_gian_hen) > @thoi_gian_hen)
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'TRUNG_LICH' AS ket_qua;
+        RETURN;
+    END
+
+    UPDATE dbo.phong_van
+    SET thoi_gian_hen = @thoi_gian_hen, thoi_luong_phut = @thoi_luong_phut, hinh_thuc = @hinh_thuc,
+        dia_diem = @dia_diem, nguoi_phong_van = @nguoi_phong_van, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_phong_van = @ma_phong_van;
+
+    INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+    VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'interview', @ma_phong_van);
+
+    COMMIT TRAN;
+    SELECT 'OK' AS ket_qua;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phong_van_ghi_ket_qua
+    @ma_phong_van       VARCHAR(50),
+    @ket_qua            VARCHAR(20),
+    @nhan_xet           NVARCHAR(1000) = NULL,
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    UPDATE dbo.phong_van
+    SET trang_thai = 'Completed', ket_qua = @ket_qua, nhan_xet = @nhan_xet, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_phong_van = @ma_phong_van AND trang_thai = 'Scheduled';
+
+    DECLARE @so_dong INT = @@ROWCOUNT;
+
+    IF @so_dong = 1
+        INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+        VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'interview', @ma_phong_van);
+
+    COMMIT TRAN;
+    SELECT @so_dong AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phong_van_huy
+    @ma_phong_van       VARCHAR(50),
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    UPDATE dbo.phong_van
+    SET trang_thai = 'Cancelled', ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_phong_van = @ma_phong_van AND trang_thai = 'Scheduled';
+
+    DECLARE @so_dong INT = @@ROWCOUNT;
+
+    IF @so_dong = 1
+        INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+        VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'interview', @ma_phong_van);
+
+    COMMIT TRAN;
+    SELECT @so_dong AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phong_van_lay_theo_id
+    @ma_phong_van VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT p.ma_phong_van, p.ma_don, d.trang_thai AS trang_thai_don, t.tieu_de, c.ten_cong_ty,
+           t.ma_nguoi_tao AS ma_nguoi_tao_tin,
+           u.ma_nguoi_dung AS ma_nguoi_dung_ung_vien, u.ho_ten AS ho_ten_ung_vien,
+           p.thoi_gian_hen, p.thoi_luong_phut, p.hinh_thuc, p.dia_diem, p.nguoi_phong_van,
+           p.trang_thai, p.ket_qua, p.nhan_xet, p.ngay_tao, p.ngay_cap_nhat
+    FROM dbo.phong_van p
+    INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = p.ma_don
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE p.ma_phong_van = @ma_phong_van;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phong_van_tim_kiem
+    @ma_nguoi_tao_tin       VARCHAR(50) = NULL,
+    @ma_nguoi_dung_ung_vien VARCHAR(50) = NULL,
+    @ma_don                 VARCHAR(50) = NULL,
+    @trang_thai             VARCHAR(20) = NULL,
+    @tu_ngay                DATETIME2(3) = NULL,
+    @den_ngay               DATETIME2(3) = NULL,
+    @offset                 INT,
+    @size                   INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.phong_van p
+    INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = p.ma_don
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE (@ma_nguoi_tao_tin IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao_tin)
+      AND (@ma_nguoi_dung_ung_vien IS NULL OR u.ma_nguoi_dung = @ma_nguoi_dung_ung_vien)
+      AND (@ma_don IS NULL OR p.ma_don = @ma_don)
+      AND (@trang_thai IS NULL OR p.trang_thai = @trang_thai)
+      AND (@tu_ngay IS NULL OR p.thoi_gian_hen >= @tu_ngay)
+      AND (@den_ngay IS NULL OR p.thoi_gian_hen <= @den_ngay)
+    OPTION (RECOMPILE);
+
+    SELECT p.ma_phong_van, p.ma_don, d.trang_thai AS trang_thai_don, t.tieu_de, c.ten_cong_ty,
+           u.ho_ten AS ho_ten_ung_vien,
+           p.thoi_gian_hen, p.thoi_luong_phut, p.hinh_thuc, p.dia_diem, p.nguoi_phong_van,
+           p.trang_thai, p.ket_qua, p.nhan_xet, p.ngay_tao, p.ngay_cap_nhat
+    FROM dbo.phong_van p
+    INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = p.ma_don
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE (@ma_nguoi_tao_tin IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao_tin)
+      AND (@ma_nguoi_dung_ung_vien IS NULL OR u.ma_nguoi_dung = @ma_nguoi_dung_ung_vien)
+      AND (@ma_don IS NULL OR p.ma_don = @ma_don)
+      AND (@trang_thai IS NULL OR p.trang_thai = @trang_thai)
+      AND (@tu_ngay IS NULL OR p.thoi_gian_hen >= @tu_ngay)
+      AND (@den_ngay IS NULL OR p.thoi_gian_hen <= @den_ngay)
+    ORDER BY p.thoi_gian_hen, p.ma_phong_van
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY
+    OPTION (RECOMPILE);
+END
+GO

@@ -55,4 +55,12 @@ public static class StoredProcedures
     public const string DonUngTuyenTimKiemCuaToi = "usp_don_ung_tuyen_tim_kiem_cua_toi";
     public const string DonUngTuyenTimKiemQuanLy = "usp_don_ung_tuyen_tim_kiem_quan_ly";
     public const string DonUngTuyenChuyenTrangThai = "usp_don_ung_tuyen_chuyen_trang_thai";
+
+    // phong_van
+    public const string PhongVanDatLich = "usp_phong_van_dat_lich";
+    public const string PhongVanDoiLich = "usp_phong_van_doi_lich";
+    public const string PhongVanGhiKetQua = "usp_phong_van_ghi_ket_qua";
+    public const string PhongVanHuy = "usp_phong_van_huy";
+    public const string PhongVanLayTheoId = "usp_phong_van_lay_theo_id";
+    public const string PhongVanTimKiem = "usp_phong_van_tim_kiem";
 }
