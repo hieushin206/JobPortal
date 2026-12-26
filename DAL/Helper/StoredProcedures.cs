@@ -63,4 +63,12 @@ public static class StoredProcedures
     public const string PhongVanHuy = "usp_phong_van_huy";
     public const string PhongVanLayTheoId = "usp_phong_van_lay_theo_id";
     public const string PhongVanTimKiem = "usp_phong_van_tim_kiem";
+
+    // thu_moi_lam_viec
+    public const string ThuMoiTao = "usp_thu_moi_tao";
+    public const string ThuMoiCapNhat = "usp_thu_moi_cap_nhat";
+    public const string ThuMoiThuHoi = "usp_thu_moi_thu_hoi";
+    public const string ThuMoiPhanHoi = "usp_thu_moi_phan_hoi";
+    public const string ThuMoiLayTheoId = "usp_thu_moi_lay_theo_id";
+    public const string ThuMoiTimKiem = "usp_thu_moi_tim_kiem";
 }

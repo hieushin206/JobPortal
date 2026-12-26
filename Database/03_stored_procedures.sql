@@ -1117,3 +1117,240 @@ BEGIN
     OPTION (RECOMPILE);
 END
 GO
+/* ===== Việc 13.3: thư mời làm việc (offer) ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_thu_moi_tao
+    @ma_thu_moi         VARCHAR(50),
+    @ma_don             VARCHAR(50),
+    @muc_luong          DECIMAL(18,2),
+    @ngay_bat_dau       DATETIME2(3)   = NULL,
+    @han_phan_hoi       DATETIME2(3)   = NULL,
+    @ghi_chu            NVARCHAR(1000) = NULL,
+    @ma_nguoi_tao       VARCHAR(50),
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.don_ung_tuyen WITH (UPDLOCK, HOLDLOCK)
+                   WHERE ma_don = @ma_don AND trang_thai = 'Interview')
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'DON_KHONG_HOP_LE' AS ket_qua;
+        RETURN;
+    END
+
+    IF EXISTS (SELECT 1 FROM dbo.thu_moi_lam_viec WITH (UPDLOCK, HOLDLOCK)
+               WHERE ma_don = @ma_don AND trang_thai = 'Sent')
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 'DA_CO_OFFER' AS ket_qua;
+        RETURN;
+    END
+
+    INSERT INTO dbo.thu_moi_lam_viec (ma_thu_moi, ma_don, muc_luong, ngay_bat_dau, han_phan_hoi, trang_thai, ghi_chu, ma_nguoi_tao)
+    VALUES (@ma_thu_moi, @ma_don, @muc_luong, @ngay_bat_dau, @han_phan_hoi, 'Sent', @ghi_chu, @ma_nguoi_tao);
+
+    UPDATE dbo.don_ung_tuyen
+    SET trang_thai = 'Offer', ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_don = @ma_don;
+
+    INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+    VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'offer', @ma_thu_moi);
+
+    COMMIT TRAN;
+    SELECT 'OK' AS ket_qua;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thu_moi_cap_nhat
+    @ma_thu_moi         VARCHAR(50),
+    @muc_luong          DECIMAL(18,2),
+    @ngay_bat_dau       DATETIME2(3)   = NULL,
+    @han_phan_hoi       DATETIME2(3)   = NULL,
+    @ghi_chu            NVARCHAR(1000) = NULL,
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    UPDATE dbo.thu_moi_lam_viec
+    SET muc_luong = @muc_luong, ngay_bat_dau = @ngay_bat_dau, han_phan_hoi = @han_phan_hoi,
+        ghi_chu = @ghi_chu, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_thu_moi = @ma_thu_moi AND trang_thai = 'Sent';
+
+    DECLARE @so_dong INT = @@ROWCOUNT;
+
+    IF @so_dong = 1
+        INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+        VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'offer', @ma_thu_moi);
+
+    COMMIT TRAN;
+    SELECT @so_dong AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thu_moi_thu_hoi
+    @ma_thu_moi         VARCHAR(50),
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    DECLARE @ma_don VARCHAR(50);
+    SELECT @ma_don = ma_don
+    FROM dbo.thu_moi_lam_viec WITH (UPDLOCK, HOLDLOCK)
+    WHERE ma_thu_moi = @ma_thu_moi AND trang_thai = 'Sent';
+
+    IF @ma_don IS NULL
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 0 AS so_dong;
+        RETURN;
+    END
+
+    UPDATE dbo.don_ung_tuyen
+    SET trang_thai = 'Rejected', ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_don = @ma_don AND trang_thai = 'Offer';
+
+    IF @@ROWCOUNT = 0
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 0 AS so_dong;
+        RETURN;
+    END
+
+    UPDATE dbo.thu_moi_lam_viec
+    SET trang_thai = 'Withdrawn', ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_thu_moi = @ma_thu_moi;
+
+    INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+    VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'offer', @ma_thu_moi);
+
+    COMMIT TRAN;
+    SELECT 1 AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thu_moi_phan_hoi
+    @ma_thu_moi         VARCHAR(50),
+    @trang_thai_thu_moi VARCHAR(20),
+    @trang_thai_don     VARCHAR(20),
+    @ma_nguoi_nhan      VARCHAR(50),
+    @ma_thong_bao       VARCHAR(50),
+    @tieu_de_thong_bao  NVARCHAR(200),
+    @noi_dung_thong_bao NVARCHAR(1000)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    DECLARE @ma_don VARCHAR(50);
+    SELECT @ma_don = ma_don
+    FROM dbo.thu_moi_lam_viec WITH (UPDLOCK, HOLDLOCK)
+    WHERE ma_thu_moi = @ma_thu_moi AND trang_thai = 'Sent'
+      AND (han_phan_hoi IS NULL OR han_phan_hoi >= SYSUTCDATETIME());
+
+    IF @ma_don IS NULL
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 0 AS so_dong;
+        RETURN;
+    END
+
+    UPDATE dbo.don_ung_tuyen
+    SET trang_thai = @trang_thai_don, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_don = @ma_don AND trang_thai = 'Offer';
+
+    IF @@ROWCOUNT = 0
+    BEGIN
+        ROLLBACK TRAN;
+        SELECT 0 AS so_dong;
+        RETURN;
+    END
+
+    UPDATE dbo.thu_moi_lam_viec
+    SET trang_thai = @trang_thai_thu_moi, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_thu_moi = @ma_thu_moi;
+
+    INSERT INTO dbo.thong_bao (ma_thong_bao, ma_nguoi_dung, tieu_de, noi_dung, loai, ma_tham_chieu)
+    VALUES (@ma_thong_bao, @ma_nguoi_nhan, @tieu_de_thong_bao, @noi_dung_thong_bao, 'offer', @ma_thu_moi);
+
+    COMMIT TRAN;
+    SELECT 1 AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thu_moi_lay_theo_id
+    @ma_thu_moi VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT m.ma_thu_moi, m.ma_don, d.trang_thai AS trang_thai_don, t.tieu_de, c.ten_cong_ty,
+           t.ma_nguoi_tao AS ma_nguoi_tao_tin,
+           u.ma_nguoi_dung AS ma_nguoi_dung_ung_vien, u.ho_ten AS ho_ten_ung_vien,
+           m.muc_luong, m.ngay_bat_dau, m.han_phan_hoi, m.trang_thai, m.ghi_chu, m.ngay_tao, m.ngay_cap_nhat
+    FROM dbo.thu_moi_lam_viec m
+    INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = m.ma_don
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE m.ma_thu_moi = @ma_thu_moi;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thu_moi_tim_kiem
+    @ma_nguoi_tao_tin       VARCHAR(50) = NULL,
+    @ma_nguoi_dung_ung_vien VARCHAR(50) = NULL,
+    @ma_don                 VARCHAR(50) = NULL,
+    @trang_thai             VARCHAR(20) = NULL,
+    @offset                 INT,
+    @size                   INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.thu_moi_lam_viec m
+    INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = m.ma_don
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE (@ma_nguoi_tao_tin IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao_tin)
+      AND (@ma_nguoi_dung_ung_vien IS NULL OR u.ma_nguoi_dung = @ma_nguoi_dung_ung_vien)
+      AND (@ma_don IS NULL OR m.ma_don = @ma_don)
+      AND (@trang_thai IS NULL OR m.trang_thai = @trang_thai)
+    OPTION (RECOMPILE);
+
+    SELECT m.ma_thu_moi, m.ma_don, d.trang_thai AS trang_thai_don, t.tieu_de, c.ten_cong_ty,
+           u.ho_ten AS ho_ten_ung_vien,
+           m.muc_luong, m.ngay_bat_dau, m.han_phan_hoi, m.trang_thai, m.ghi_chu, m.ngay_tao, m.ngay_cap_nhat
+    FROM dbo.thu_moi_lam_viec m
+    INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = m.ma_don
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    WHERE (@ma_nguoi_tao_tin IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao_tin)
+      AND (@ma_nguoi_dung_ung_vien IS NULL OR u.ma_nguoi_dung = @ma_nguoi_dung_ung_vien)
+      AND (@ma_don IS NULL OR m.ma_don = @ma_don)
+      AND (@trang_thai IS NULL OR m.trang_thai = @trang_thai)
+    ORDER BY m.ngay_tao DESC, m.ma_thu_moi
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY
+    OPTION (RECOMPILE);
+END
+GO

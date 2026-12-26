@@ -25,6 +25,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IHoSoCvBusiness, HoSoCvBusiness>();
         services.AddScoped<IDonUngTuyenBusiness, DonUngTuyenBusiness>();
         services.AddScoped<IPhongVanBusiness, PhongVanBusiness>();
+        services.AddScoped<IThuMoiBusiness, ThuMoiBusiness>();
         return services;
     }
 }
