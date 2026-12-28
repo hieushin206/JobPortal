@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "1e7d498e-a6e5-4c7d-be7b-5aa62edf14ad",
+    "_postman_id": "35bb4490-0981-4a37-94f0-392ad2d8056c",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -320,6 +320,66 @@
     },
     {
       "key": "of_han",
+      "value": ""
+    },
+    {
+      "key": "token_gy_e",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_gy_e",
+      "value": ""
+    },
+    {
+      "key": "token_gy_u",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_gy_u",
+      "value": ""
+    },
+    {
+      "key": "token_gy_np",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_gy_np",
+      "value": ""
+    },
+    {
+      "key": "token_gy_r",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_gy_r",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_gy",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_gy_1",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_gy_2",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_gy_3",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_gy_4",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_gy_5",
+      "value": ""
+    },
+    {
+      "key": "ma_cv_gy",
       "value": ""
     }
   ],
@@ -23336,6 +23396,2420 @@
                 "api",
                 "Users",
                 "{{ma_nguoi_of_c}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "16. Gợi ý việc làm (chấm điểm theo hồ sơ)",
+      "item": [
+        {
+          "name": "G1 Đăng ký Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmgye{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmgye{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Employer\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('hau_to')) { pm.collectionVariables.set('hau_to', Date.now().toString().slice(-9)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G2 Đăng nhập Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmgye{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_gy_e\", j.token); pm.collectionVariables.set(\"ma_nguoi_gy_e\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G3 Employer tạo công ty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Gợi ý thử\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_gy\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G4 Employer tạo tin 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_gy}}\",\n  \"tieu_de\": \"Goi y 1 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"zskilla{{hau_to}}, ZSKILLB{{hau_to}}, zskillc{{hau_to}}\",\n  \"dia_diem\": \"Zloc{{hau_to}}\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });",
+                  "pm.collectionVariables.set(\"ma_tin_gy_1\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G5 Employer gửi duyệt tin 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_1}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_1}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G6 Admin duyệt tin 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_1}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_1}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G7 Employer tạo tin 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_gy}}\",\n  \"tieu_de\": \"Goi y 2 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"zskilla{{hau_to}}, zskillb{{hau_to}}\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 10000000,\n  \"luong_toi_da\": 15000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });",
+                  "pm.collectionVariables.set(\"ma_tin_gy_2\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G8 Employer gửi duyệt tin 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_2}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_2}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G9 Admin duyệt tin 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_2}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_2}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G10 Employer tạo tin 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_gy}}\",\n  \"tieu_de\": \"Goi y 3 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"zskilla{{hau_to}}\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 25000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });",
+                  "pm.collectionVariables.set(\"ma_tin_gy_3\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G11 Employer gửi duyệt tin 3",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_3}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_3}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G12 Admin duyệt tin 3",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_3}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_3}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G13 Employer tạo tin 4",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_gy}}\",\n  \"tieu_de\": \"Goi y 4 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"zkhac{{hau_to}}\",\n  \"dia_diem\": \"Zloc{{hau_to}}\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 5000000,\n  \"luong_toi_da\": 10000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });",
+                  "pm.collectionVariables.set(\"ma_tin_gy_4\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G14 Employer gửi duyệt tin 4",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_4}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_4}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G15 Admin duyệt tin 4",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_4}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_4}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G16 Employer tạo tin 5 (để nháp)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_gy}}\",\n  \"tieu_de\": \"Goi y 5 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"zskilla{{hau_to}}, zskillb{{hau_to}}, zskillc{{hau_to}}\",\n  \"dia_diem\": \"Zloc{{hau_to}}\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });",
+                  "pm.collectionVariables.set(\"ma_tin_gy_5\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G17 Đăng ký ứng viên chính",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmgyu{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmgyu{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G18 Đăng nhập ứng viên chính",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmgyu{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_gy_u\", j.token); pm.collectionVariables.set(\"ma_nguoi_gy_u\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G19 Ứng viên chính lưu hồ sơ (3 kỹ năng, địa điểm, lương 20 triệu)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Gợi Ý Việc Làm\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"Zskilla{{hau_to}}, Zskillb{{hau_to}}, Zskillc{{hau_to}}\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Zloc{{hau_to}}\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Ứng viên thử nghiệm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G20 Ứng viên chính tải CV",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tieu_de",
+                  "value": "CV gợi ý",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cv_gy\", pm.response.json().ma_cv);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G21 Đăng ký ứng viên chưa có hồ sơ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmgynp{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmgynp{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G22 Đăng nhập ứng viên chưa có hồ sơ",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmgynp{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_gy_np\", j.token); pm.collectionVariables.set(\"ma_nguoi_gy_np\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G23 Đăng ký ứng viên hồ sơ không khớp gì",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmgyr{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmgyr{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G24 Đăng nhập ứng viên hồ sơ không khớp gì",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmgyr{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_gy_r\", j.token); pm.collectionVariables.set(\"ma_nguoi_gy_r\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G25 Ứng viên không khớp lưu hồ sơ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Gợi Ý Việc Làm\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"Zkhongco{{hau_to}}\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Zkhongco{{hau_to}}\",\n  \"luong_mong_muon\": 1000,\n  \"gioi_thieu\": \"Ứng viên thử nghiệm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_r}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G26 Khách xem gợi ý (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G27 Employer xem gợi ý (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G28 Admin xem gợi ý (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G29 Ứng viên chưa có hồ sơ (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_np}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G30 Hồ sơ không khớp tin nào: danh sách rỗng",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_r}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Không có gợi ý nào\", function () { const ds = pm.response.json(); pm.expect(ds).to.be.an(\"array\"); pm.expect(ds.length).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G31 Tham số top không phải số (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs?top=abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "abc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G32 Ứng viên chính: 4 tin xếp theo điểm 12, 6, 4, 2",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const ds = pm.response.json(); const ids = ds.map(function (x) { return x.ma_tin; });const mong = [\"ma_tin_gy_1\", \"ma_tin_gy_2\", \"ma_tin_gy_3\", \"ma_tin_gy_4\"].map(function (k) { return pm.collectionVariables.get(k); });",
+                  "pm.test(\"Đúng 4 tin theo đúng thứ tự\", function () { pm.expect(ids).to.eql(mong); });",
+                  "pm.test(\"Điểm phù hợp theo thứ tự là 12, 6, 4, 2\", function () { pm.expect(ds.map(function (x) { return x.diem_phu_hop; })).to.eql([12, 6, 4, 2]); });",
+                  "pm.test(\"Tin 1: trùng cả 3 kỹ năng (không phân biệt hoa thường), địa điểm và mức lương\", function () { const t = ds[0]; pm.expect(t.ky_nang_trung.map(function (s) { return s.toLowerCase(); }).sort()).to.eql([\"zskilla\"+pm.collectionVariables.get(\"hau_to\"), \"zskillb\"+pm.collectionVariables.get(\"hau_to\"), \"zskillc\"+pm.collectionVariables.get(\"hau_to\")]); pm.expect(t.trung_dia_diem).to.eql(true); pm.expect(t.dung_muc_luong).to.eql(true); });",
+                  "pm.test(\"Tin 2: 2 kỹ năng, không trùng địa điểm, lương 15 triệu thấp hơn mong muốn\", function () { const t = ds[1]; pm.expect(t.ky_nang_trung.length).to.eql(2); pm.expect(t.trung_dia_diem).to.eql(false); pm.expect(t.dung_muc_luong).to.eql(false); });",
+                  "pm.test(\"Tin 3: 1 kỹ năng, lương 25 triệu đáp ứng\", function () { const t = ds[2]; pm.expect(t.ky_nang_trung.length).to.eql(1); pm.expect(t.dung_muc_luong).to.eql(true); });",
+                  "pm.test(\"Tin 4: chỉ trùng địa điểm, vẫn được gợi ý\", function () { const t = ds[3]; pm.expect(t.ky_nang_trung.length).to.eql(0); pm.expect(t.trung_dia_diem).to.eql(true); });",
+                  "pm.test(\"Có tên công ty và tiêu đề\", function () { pm.expect(ds[0].ten_cong_ty).to.eql(\"Công ty Gợi ý thử\"); pm.expect(ds[0].tieu_de).to.include(\"Goi y 1\"); });",
+                  "pm.test(\"Tin nháp (tin 5) không được gợi ý\", function () { pm.expect(ids).to.not.include(pm.collectionVariables.get(\"ma_tin_gy_5\")); });",
+                  "pm.test(\"Không lộ mã người tạo tin\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi_tao\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G33 top=2: chỉ 2 tin điểm cao nhất",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs?top=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const ds = pm.response.json(); const ids = ds.map(function (x) { return x.ma_tin; });const mong = [\"ma_tin_gy_1\", \"ma_tin_gy_2\"].map(function (k) { return pm.collectionVariables.get(k); });",
+                  "pm.test(\"Đúng 2 tin theo đúng thứ tự\", function () { pm.expect(ids).to.eql(mong); });",
+                  "pm.test(\"Điểm phù hợp theo thứ tự là 12, 6\", function () { pm.expect(ds.map(function (x) { return x.diem_phu_hop; })).to.eql([12, 6]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G34 top=0: dùng mặc định, vẫn đủ 4 tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs?top=0",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "0"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Có 4 tin\", function () { pm.expect(pm.response.json().length).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G35 top=100: bị giới hạn 50, vẫn đủ 4 tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs?top=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "top",
+                  "value": "100"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Có 4 tin và không quá 50\", function () { const n = pm.response.json().length; pm.expect(n).to.eql(4); pm.expect(n).to.be.at.most(50); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G36 Ứng viên chính nộp đơn vào tin 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Application/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Application",
+                "apply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_tin\": \"{{ma_tin_gy_3}}\",\n  \"ma_cv\": \"{{ma_cv_gy}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái đơn là Applied\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Applied\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G37 Tin đã nộp đơn không còn được gợi ý",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const ds = pm.response.json(); const ids = ds.map(function (x) { return x.ma_tin; });const mong = [\"ma_tin_gy_1\", \"ma_tin_gy_2\", \"ma_tin_gy_4\"].map(function (k) { return pm.collectionVariables.get(k); });",
+                  "pm.test(\"Đúng 3 tin theo đúng thứ tự\", function () { pm.expect(ids).to.eql(mong); });",
+                  "pm.test(\"Điểm phù hợp theo thứ tự là 12, 6, 2\", function () { pm.expect(ds.map(function (x) { return x.diem_phu_hop; })).to.eql([12, 6, 2]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G38 Employer đóng tin 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_1}}/close",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_1}}",
+                "close"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Closed\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Closed\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G39 Tin đã đóng không còn được gợi ý",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const ds = pm.response.json(); const ids = ds.map(function (x) { return x.ma_tin; });const mong = [\"ma_tin_gy_2\", \"ma_tin_gy_4\"].map(function (k) { return pm.collectionVariables.get(k); });",
+                  "pm.test(\"Đúng 2 tin theo đúng thứ tự\", function () { pm.expect(ids).to.eql(mong); });",
+                  "pm.test(\"Điểm phù hợp theo thứ tự là 6, 2\", function () { pm.expect(ds.map(function (x) { return x.diem_phu_hop; })).to.eql([6, 2]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G40 Ứng viên đổi địa điểm mong muốn",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Gợi Ý Việc Làm\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"Zskilla{{hau_to}}, Zskillb{{hau_to}}, Zskillc{{hau_to}}\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Zkhac{{hau_to}}\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Ứng viên thử nghiệm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G41 Đổi địa điểm: tin chỉ trùng địa điểm biến mất",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const ds = pm.response.json(); const ids = ds.map(function (x) { return x.ma_tin; });const mong = [\"ma_tin_gy_2\"].map(function (k) { return pm.collectionVariables.get(k); });",
+                  "pm.test(\"Đúng 1 tin theo đúng thứ tự\", function () { pm.expect(ids).to.eql(mong); });",
+                  "pm.test(\"Điểm phù hợp theo thứ tự là 6\", function () { pm.expect(ds.map(function (x) { return x.diem_phu_hop; })).to.eql([6]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G42 Ứng viên đổi kỹ năng sang thứ không ai cần",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Gợi Ý Việc Làm\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"Zkhongco{{hau_to}}\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Zkhac{{hau_to}}\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Ứng viên thử nghiệm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G43 Không còn gì để gợi ý",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Recommendation/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Recommendation",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Danh sách rỗng\", function () { pm.expect(pm.response.json().length).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G44 Dọn: Employer xoá tin 1",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G45 Dọn: Employer xoá tin 2",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G46 Dọn: Employer xoá tin 3",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_3}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G47 Dọn: Employer xoá tin 4",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_4}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_4}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G48 Dọn: Employer xoá tin 5",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_gy_5}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_gy_5}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G49 Dọn: Employer xoá công ty thử",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/{{ma_cong_ty_gy}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "{{ma_cong_ty_gy}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_gy_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G50 Dọn: Admin xoá tài khoản Employer thử",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_gy_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_gy_e}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G51 Dọn: Admin xoá tài khoản ứng viên (u)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_gy_u}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_gy_u}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G52 Dọn: Admin xoá tài khoản ứng viên (np)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_gy_np}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_gy_np}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "G53 Dọn: Admin xoá tài khoản ứng viên (r)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_gy_r}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_gy_r}}"
               ]
             },
             "auth": {

@@ -71,4 +71,7 @@ public static class StoredProcedures
     public const string ThuMoiPhanHoi = "usp_thu_moi_phan_hoi";
     public const string ThuMoiLayTheoId = "usp_thu_moi_lay_theo_id";
     public const string ThuMoiTimKiem = "usp_thu_moi_tim_kiem";
+
+    // gợi ý việc làm
+    public const string TinTuyenDungGoiY = "usp_tin_tuyen_dung_goi_y";
 }

@@ -1354,3 +1354,24 @@ BEGIN
     OPTION (RECOMPILE);
 END
 GO
+/* ===== Việc 14.1: gợi ý việc làm ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_goi_y
+    @ma_ung_vien VARCHAR(50),
+    @gioi_han    INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT TOP (@gioi_han)
+           t.ma_tin, t.ma_cong_ty, c.ten_cong_ty, t.tieu_de, t.ky_nang, t.dia_diem, t.loai_hinh,
+           t.luong_toi_thieu, t.luong_toi_da, t.han_nop, t.ngay_dang
+    FROM dbo.tin_tuyen_dung t
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.da_xoa = 0 AND c.da_xoa = 0 AND t.trang_thai = 'Published'
+      AND (t.han_nop IS NULL OR t.han_nop >= SYSUTCDATETIME())
+      AND NOT EXISTS (SELECT 1 FROM dbo.don_ung_tuyen d
+                      WHERE d.ma_tin = t.ma_tin AND d.ma_ung_vien = @ma_ung_vien)
+    ORDER BY t.ngay_dang DESC, t.ma_tin;
+END
+GO
