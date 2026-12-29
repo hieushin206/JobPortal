@@ -1375,3 +1375,66 @@ BEGIN
     ORDER BY t.ngay_dang DESC, t.ma_tin;
 END
 GO
+/* ===== Việc 14.2: thông báo trong ứng dụng ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_thong_bao_tim_kiem
+    @ma_nguoi_dung  VARCHAR(50),
+    @chi_chua_doc   BIT         = 0,
+    @loai           VARCHAR(30) = NULL,
+    @offset         INT,
+    @size           INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.thong_bao
+    WHERE ma_nguoi_dung = @ma_nguoi_dung
+      AND (@chi_chua_doc = 0 OR da_doc = 0)
+      AND (@loai IS NULL OR loai = @loai);
+
+    SELECT ma_thong_bao, tieu_de, noi_dung, loai, ma_tham_chieu, da_doc, ngay_tao
+    FROM dbo.thong_bao
+    WHERE ma_nguoi_dung = @ma_nguoi_dung
+      AND (@chi_chua_doc = 0 OR da_doc = 0)
+      AND (@loai IS NULL OR loai = @loai)
+    ORDER BY ngay_tao DESC, ma_thong_bao
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thong_bao_dem_chua_doc
+    @ma_nguoi_dung VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT CAST(COUNT(*) AS INT)
+    FROM dbo.thong_bao
+    WHERE ma_nguoi_dung = @ma_nguoi_dung AND da_doc = 0;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thong_bao_danh_dau_da_doc
+    @ma_thong_bao  VARCHAR(50),
+    @ma_nguoi_dung VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT OFF;
+    UPDATE dbo.thong_bao
+    SET da_doc = 1
+    WHERE ma_thong_bao = @ma_thong_bao AND ma_nguoi_dung = @ma_nguoi_dung;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thong_bao_danh_dau_tat_ca
+    @ma_nguoi_dung VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT OFF;
+    UPDATE dbo.thong_bao
+    SET da_doc = 1
+    WHERE ma_nguoi_dung = @ma_nguoi_dung AND da_doc = 0;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO

@@ -20,6 +20,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPhongVanRepository, PhongVanRepository>();
         services.AddScoped<IThuMoiRepository, ThuMoiRepository>();
         services.AddScoped<IGoiYViecLamRepository, GoiYViecLamRepository>();
+        services.AddScoped<IThongBaoRepository, ThongBaoRepository>();
         return services;
     }
 }
