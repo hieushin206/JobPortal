@@ -80,4 +80,10 @@ public static class StoredProcedures
     public const string ThongBaoDemChuaDoc = "usp_thong_bao_dem_chua_doc";
     public const string ThongBaoDanhDauDaDoc = "usp_thong_bao_danh_dau_da_doc";
     public const string ThongBaoDanhDauTatCa = "usp_thong_bao_danh_dau_tat_ca";
+
+    public const string NhatKyGhi = "usp_nhat_ky_ghi";
+    public const string NhatKyTimKiem = "usp_nhat_ky_tim_kiem";
+    public const string PhienBanGhi = "usp_phien_ban_ghi";
+    public const string PhienBanLietKe = "usp_phien_ban_liet_ke";
+    public const string TinTuyenDungKhoiPhuc = "usp_tin_tuyen_dung_khoi_phuc";
 }

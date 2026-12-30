@@ -28,6 +28,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IThuMoiBusiness, ThuMoiBusiness>();
         services.AddScoped<IGoiYViecLamBusiness, GoiYViecLamBusiness>();
         services.AddScoped<IThongBaoBusiness, ThongBaoBusiness>();
+        services.AddScoped<INhatKyBusiness, NhatKyBusiness>();
+        services.AddScoped<IPhienBanBusiness, PhienBanBusiness>();
         return services;
     }
 }

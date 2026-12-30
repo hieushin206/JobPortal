@@ -18,6 +18,7 @@ public class InterviewController : ControllerBase
 
     /// <summary>Nhà tuyển dụng đặt lịch phỏng vấn cho một đơn (chống trùng lịch). Đơn ở bước Sàng lọc sẽ tự chuyển sang Phỏng vấn.</summary>
     [Authorize(Roles = VaiTro.Employer)]
+    [NhatKy("schedule", "interview", MaTuKetQua = "ma_phong_van")]
     [HttpPost("schedule")]
     [ProducesResponseType(typeof(PhongVan), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -33,6 +34,7 @@ public class InterviewController : ControllerBase
 
     /// <summary>Đổi lịch một buổi đang ở trạng thái Scheduled.</summary>
     [Authorize(Roles = VaiTro.Employer)]
+    [NhatKy("reschedule", "interview")]
     [HttpPut("{id}/reschedule")]
     [ProducesResponseType(typeof(PhongVan), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -47,6 +49,7 @@ public class InterviewController : ControllerBase
 
     /// <summary>Ghi kết quả buổi phỏng vấn (Passed hoặc Failed) kèm nhận xét nội bộ.</summary>
     [Authorize(Roles = VaiTro.Employer)]
+    [NhatKy("result", "interview", TruongYeuCau = "ket_qua")]
     [HttpPut("{id}/result")]
     [ProducesResponseType(typeof(PhongVan), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -61,6 +64,7 @@ public class InterviewController : ControllerBase
 
     /// <summary>Huỷ một buổi đang ở trạng thái Scheduled. Buổi đã huỷ không còn chiếm khung giờ.</summary>
     [Authorize(Roles = VaiTro.Employer)]
+    [NhatKy("cancel", "interview")]
     [HttpPost("{id}/cancel")]
     [ProducesResponseType(typeof(PhongVan), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

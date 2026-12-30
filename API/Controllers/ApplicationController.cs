@@ -18,6 +18,7 @@ public class ApplicationController : ControllerBase
 
     /// <summary>Ứng viên nộp đơn ứng tuyển. Mỗi người chỉ nộp một lần cho mỗi tin.</summary>
     [Authorize(Roles = VaiTro.Applicant)]
+    [NhatKy("apply", "application", MaTuKetQua = "ma_don")]
     [HttpPost("apply")]
     [ProducesResponseType(typeof(DonUngTuyen), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -69,6 +70,7 @@ public class ApplicationController : ControllerBase
 
     /// <summary>Chuyển trạng thái đơn theo máy trạng thái. Nhà tuyển dụng sở hữu tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("update-status", "application", TruongYeuCau = "trang_thai")]
     [HttpPut("{id}/status")]
     [ProducesResponseType(typeof(DonUngTuyen), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -83,6 +85,7 @@ public class ApplicationController : ControllerBase
 
     /// <summary>Ứng viên rút đơn của chính mình (chỉ khi đơn chưa kết thúc).</summary>
     [Authorize(Roles = VaiTro.Applicant)]
+    [NhatKy("withdraw", "application")]
     [HttpPost("{id}/withdraw")]
     [ProducesResponseType(typeof(DonUngTuyen), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

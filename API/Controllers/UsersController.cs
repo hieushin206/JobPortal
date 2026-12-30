@@ -21,6 +21,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Đăng ký tài khoản Applicant hoặc Employer.</summary>
     [HttpPost("register")]
+    [NhatKy("register", "user", MaTuKetQua = "ma_nguoi_dung")]
     [EnableRateLimiting("xac-thuc")]
     [ProducesResponseType(typeof(NguoiDung), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -33,6 +34,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Đăng nhập bằng tên đăng nhập hoặc email, nhận về token JWT.</summary>
     [HttpPost("login")]
+    [NhatKy("login", "user", NguoiTuKetQua = "nguoi_dung.ma_nguoi_dung", TruongYeuCau = "ten_dang_nhap", LaChinhMinh = true, GhiCaKhiLoi = true)]
     [EnableRateLimiting("xac-thuc")]
     [ProducesResponseType(typeof(DangNhapResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -91,6 +93,7 @@ public class UsersController : ControllerBase
     /// <summary>Đổi mật khẩu của tài khoản đang đăng nhập.</summary>
     [Authorize]
     [HttpPost("change-password")]
+    [NhatKy("change-password", "user", LaChinhMinh = true)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -117,6 +120,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Khoá (value=false) hoặc mở khoá (value=true) tài khoản. Chỉ Admin, không tự khoá mình.</summary>
     [Authorize(Roles = VaiTro.Admin)]
+    [NhatKy("set-active", "user", TruongTruyVan = "value")]
     [HttpPut("{id}/active")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -131,6 +135,7 @@ public class UsersController : ControllerBase
 
     /// <summary>Xoá mềm tài khoản. Chỉ Admin, không tự xoá mình.</summary>
     [Authorize(Roles = VaiTro.Admin)]
+    [NhatKy("delete", "user")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

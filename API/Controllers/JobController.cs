@@ -47,6 +47,7 @@ public class JobController : ControllerBase
 
     /// <summary>Tạo tin tuyển dụng mới ở trạng thái Draft. Chỉ Employer, cho công ty của chính mình.</summary>
     [Authorize(Roles = VaiTro.Employer)]
+    [NhatKy("create", "job", MaTuKetQua = "ma_tin")]
     [HttpPost("create-job")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -61,6 +62,7 @@ public class JobController : ControllerBase
 
     /// <summary>Sửa tin tuyển dụng. Chủ tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("update", "job", PhienBan = "job")]
     [HttpPut("update-job/{id}")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -75,6 +77,7 @@ public class JobController : ControllerBase
 
     /// <summary>Xoá mềm tin tuyển dụng. Chủ tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("delete", "job", PhienBan = "job")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -87,6 +90,7 @@ public class JobController : ControllerBase
     }
     /// <summary>Gửi tin đi duyệt (Draft hoặc Rejected sang Pending). Chủ tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("submit", "job", PhienBan = "job")]
     [HttpPost("{id}/submit")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -101,6 +105,7 @@ public class JobController : ControllerBase
 
     /// <summary>Duyệt tin đang chờ (Pending sang Published). Chỉ Admin.</summary>
     [Authorize(Roles = VaiTro.Admin)]
+    [NhatKy("approve", "job", PhienBan = "job")]
     [HttpPost("{id}/approve")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -114,6 +119,7 @@ public class JobController : ControllerBase
 
     /// <summary>Từ chối tin đang chờ (Pending sang Rejected), bắt buộc có lý do. Chỉ Admin.</summary>
     [Authorize(Roles = VaiTro.Admin)]
+    [NhatKy("reject", "job", PhienBan = "job")]
     [HttpPost("{id}/reject")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -128,6 +134,7 @@ public class JobController : ControllerBase
 
     /// <summary>Đóng tin đang đăng (Published sang Closed). Chủ tin hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("close", "job", PhienBan = "job")]
     [HttpPost("{id}/close")]
     [ProducesResponseType(typeof(TinTuyenDung), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

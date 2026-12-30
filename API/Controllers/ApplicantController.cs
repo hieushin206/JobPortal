@@ -32,6 +32,7 @@ public class ApplicantController : ControllerBase
 
     /// <summary>Tạo hoặc cập nhật hồ sơ ứng viên của chính mình.</summary>
     [Authorize(Roles = VaiTro.Applicant)]
+    [NhatKy("update-profile", "applicant", LaChinhMinh = true)]
     [HttpPut("me")]
     [ProducesResponseType(typeof(UngVien), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -44,6 +45,7 @@ public class ApplicantController : ControllerBase
 
     /// <summary>Tải CV lên (.pdf, .doc, .docx). Gửi dạng multipart/form-data với trường file và tieu_de (không bắt buộc).</summary>
     [Authorize(Roles = VaiTro.Applicant)]
+    [NhatKy("upload", "resume", MaTuKetQua = "ma_cv")]
     [HttpPost("resumes")]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(HoSoCv), StatusCodes.Status201Created)]
@@ -74,6 +76,7 @@ public class ApplicantController : ControllerBase
 
     /// <summary>Tải tệp CV. Chủ CV, Admin, hoặc nhà tuyển dụng có đơn ứng tuyển dùng CV này vào tin của mình.</summary>
     [Authorize]
+    [NhatKy("download", "resume", GhiCaKhiLoi = true)]
     [HttpGet("resumes/{id}/download")]
     [ProducesResponseType(typeof(FileResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
@@ -88,6 +91,7 @@ public class ApplicantController : ControllerBase
 
     /// <summary>Xoá CV của chính mình (xoá mềm).</summary>
     [Authorize(Roles = VaiTro.Applicant)]
+    [NhatKy("delete", "resume")]
     [HttpDelete("resumes/{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

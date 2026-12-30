@@ -206,6 +206,8 @@ try
         thuMucLuuTru,
         builder.Configuration.GetValue<int>("Storage:MaxResumeMb", 5)));
 
+    builder.Services.Configure<Microsoft.AspNetCore.Mvc.MvcOptions>(o => o.Filters.Add<API.NhatKyFilter>());
+
     var app = builder.Build();
 
     app.UseSerilogRequestLogging();                 // mỗi request một dòng log: phương thức, đường dẫn, mã, thời gian

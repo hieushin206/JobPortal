@@ -27,6 +27,7 @@ public class CompanyController : ControllerBase
 
     /// <summary>Tạo công ty mới. Chỉ Employer. Chủ sở hữu là người đang đăng nhập.</summary>
     [Authorize(Roles = VaiTro.Employer)]
+    [NhatKy("create", "company", MaTuKetQua = "ma_cong_ty")]
     [HttpPost("create-company")]
     [ProducesResponseType(typeof(CongTy), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -41,6 +42,7 @@ public class CompanyController : ControllerBase
 
     /// <summary>Sửa thông tin công ty. Chủ công ty hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("update", "company")]
     [HttpPut("update-company/{id}")]
     [ProducesResponseType(typeof(CongTy), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -54,6 +56,7 @@ public class CompanyController : ControllerBase
 
     /// <summary>Xoá mềm công ty. Chủ công ty hoặc Admin.</summary>
     [Authorize(Roles = VaiTro.AdminHoacEmployer)]
+    [NhatKy("delete", "company")]
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]

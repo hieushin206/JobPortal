@@ -1438,3 +1438,119 @@ BEGIN
     SELECT @@ROWCOUNT AS so_dong;
 END
 GO
+/* ===== Việc 15.1: nhật ký kiểm toán, phiên bản bản ghi, khôi phục tin đã xoá mềm ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_nhat_ky_ghi
+    @ma_nguoi_dung VARCHAR(50)   = NULL,
+    @hanh_dong     VARCHAR(50),
+    @doi_tuong     VARCHAR(50),
+    @ma_doi_tuong  VARCHAR(50)   = NULL,
+    @chi_tiet      NVARCHAR(MAX) = NULL,
+    @dia_chi_ip    VARCHAR(50)   = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    INSERT INTO dbo.nhat_ky_kiem_toan (ma_nguoi_dung, hanh_dong, doi_tuong, ma_doi_tuong, chi_tiet, dia_chi_ip)
+    VALUES (@ma_nguoi_dung, @hanh_dong, @doi_tuong, @ma_doi_tuong, @chi_tiet, @dia_chi_ip);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_nhat_ky_tim_kiem
+    @ma_nguoi_dung VARCHAR(50)  = NULL,
+    @hanh_dong     VARCHAR(50)  = NULL,
+    @doi_tuong     VARCHAR(50)  = NULL,
+    @ma_doi_tuong  VARCHAR(50)  = NULL,
+    @tu_ngay       DATETIME2(3) = NULL,
+    @den_ngay      DATETIME2(3) = NULL,
+    @offset        INT,
+    @size          INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT CAST(COUNT(*) AS BIGINT)
+    FROM dbo.nhat_ky_kiem_toan n
+    WHERE (@ma_nguoi_dung IS NULL OR n.ma_nguoi_dung = @ma_nguoi_dung)
+      AND (@hanh_dong     IS NULL OR n.hanh_dong     = @hanh_dong)
+      AND (@doi_tuong     IS NULL OR n.doi_tuong     = @doi_tuong)
+      AND (@ma_doi_tuong  IS NULL OR n.ma_doi_tuong  = @ma_doi_tuong)
+      AND (@tu_ngay       IS NULL OR n.ngay_tao >= @tu_ngay)
+      AND (@den_ngay      IS NULL OR n.ngay_tao <= @den_ngay)
+    OPTION (RECOMPILE);
+
+    SELECT n.ma_nhat_ky, n.ma_nguoi_dung, u.ten_dang_nhap, n.hanh_dong, n.doi_tuong, n.ma_doi_tuong,
+           n.chi_tiet, n.dia_chi_ip, n.ngay_tao
+    FROM dbo.nhat_ky_kiem_toan n
+    LEFT JOIN dbo.nguoi_dung u ON u.ma_nguoi_dung = n.ma_nguoi_dung
+    WHERE (@ma_nguoi_dung IS NULL OR n.ma_nguoi_dung = @ma_nguoi_dung)
+      AND (@hanh_dong     IS NULL OR n.hanh_dong     = @hanh_dong)
+      AND (@doi_tuong     IS NULL OR n.doi_tuong     = @doi_tuong)
+      AND (@ma_doi_tuong  IS NULL OR n.ma_doi_tuong  = @ma_doi_tuong)
+      AND (@tu_ngay       IS NULL OR n.ngay_tao >= @tu_ngay)
+      AND (@den_ngay      IS NULL OR n.ngay_tao <= @den_ngay)
+    ORDER BY n.ma_nhat_ky DESC
+    OFFSET @offset ROWS FETCH NEXT @size ROWS ONLY
+    OPTION (RECOMPILE);
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phien_ban_ghi
+    @doi_tuong    VARCHAR(50),
+    @ma_doi_tuong VARCHAR(50),
+    @du_lieu_cu   NVARCHAR(MAX) = NULL,
+    @du_lieu_moi  NVARCHAR(MAX) = NULL,
+    @nguoi_sua    VARCHAR(50)   = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+    BEGIN TRAN;
+
+    DECLARE @so INT;
+    SELECT @so = ISNULL(MAX(so_phien_ban), 0) + 1
+    FROM dbo.lich_su_phien_ban WITH (UPDLOCK, HOLDLOCK)
+    WHERE doi_tuong = @doi_tuong AND ma_doi_tuong = @ma_doi_tuong;
+
+    INSERT INTO dbo.lich_su_phien_ban (doi_tuong, ma_doi_tuong, so_phien_ban, du_lieu_cu, du_lieu_moi, nguoi_sua)
+    VALUES (@doi_tuong, @ma_doi_tuong, @so, @du_lieu_cu, @du_lieu_moi, @nguoi_sua);
+
+    COMMIT TRAN;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_phien_ban_liet_ke
+    @doi_tuong    VARCHAR(50),
+    @ma_doi_tuong VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT p.so_phien_ban, p.du_lieu_cu, p.du_lieu_moi, p.nguoi_sua, u.ten_dang_nhap, p.ngay_sua
+    FROM dbo.lich_su_phien_ban p
+    LEFT JOIN dbo.nguoi_dung u ON u.ma_nguoi_dung = p.nguoi_sua
+    WHERE p.doi_tuong = @doi_tuong AND p.ma_doi_tuong = @ma_doi_tuong
+    ORDER BY p.so_phien_ban;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_khoi_phuc
+    @ma_tin VARCHAR(50)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @da_xoa BIT, @cong_ty_da_xoa BIT;
+    SELECT @da_xoa = t.da_xoa, @cong_ty_da_xoa = c.da_xoa
+    FROM dbo.tin_tuyen_dung t
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.ma_tin = @ma_tin;
+
+    IF @da_xoa IS NULL      BEGIN SELECT 'KHONG_THAY'     AS ket_qua; RETURN; END
+    IF @da_xoa = 0          BEGIN SELECT 'CHUA_XOA'       AS ket_qua; RETURN; END
+    IF @cong_ty_da_xoa = 1  BEGIN SELECT 'CONG_TY_DA_XOA' AS ket_qua; RETURN; END
+
+    UPDATE dbo.tin_tuyen_dung SET da_xoa = 0, ngay_cap_nhat = SYSUTCDATETIME()
+    WHERE ma_tin = @ma_tin AND da_xoa = 1;
+
+    SELECT CASE WHEN @@ROWCOUNT = 1 THEN 'OK' ELSE 'CHUA_XOA' END AS ket_qua;
+END
+GO
