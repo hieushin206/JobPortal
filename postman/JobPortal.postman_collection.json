@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "f7da1278-7f97-4004-a1ab-644506a88ede",
+    "_postman_id": "9b6b9911-32bc-4d80-b58a-aa80462f1df7",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -18,6 +18,46 @@
     }
   ],
   "variable": [
+    {
+      "key": "token_xn_e",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_xn_e",
+      "value": ""
+    },
+    {
+      "key": "token_xn_b",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_xn_b",
+      "value": ""
+    },
+    {
+      "key": "token_xn_u",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_xn",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_xn_b",
+      "value": ""
+    },
+    {
+      "key": "ma_cv_xn",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_xn",
+      "value": ""
+    },
+    {
+      "key": "ma_don_xn",
+      "value": ""
+    },
     {
       "key": "token_au_e",
       "value": ""
@@ -33244,6 +33284,3173 @@
                   "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
                   "pm.test(\"Vẫn còn nhiều dòng nhật ký của Employer đã xoá\", function () { pm.expect(total).to.be.at.least(10); });",
                   "pm.test(\"Vẫn hiện tên đăng nhập (tài khoản chỉ bị xoá mềm)\", function () { pm.expect(items[0].ten_dang_nhap).to.eql(\"pmaue\" + pm.collectionVariables.get(\"hau_to\")); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "19. Nhập, xuất Excel và CSV",
+      "item": [
+        {
+          "name": "P1 Đăng ký Employer A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmxne{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmxne{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Employer\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('hau_to')) { pm.collectionVariables.set('hau_to', Date.now().toString().slice(-9)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P2 Đăng nhập Employer A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmxne{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_xn_e\", j.token); pm.collectionVariables.set(\"ma_nguoi_xn_e\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P3 Đăng ký Employer B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmxnb{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmxnb{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Employer\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P4 Đăng nhập Employer B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmxnb{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_xn_b\", j.token); pm.collectionVariables.set(\"ma_nguoi_xn_b\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P5 Đăng ký ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmxnu{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmxnu{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P6 Đăng nhập ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmxnu{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set(\"token_xn_u\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P7 Employer A tạo công ty A",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Nhập xuất A\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_xn\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P8 Employer B tạo công ty B",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Nhập xuất B\",\n  \"dia_chi\": \"Đà Nẵng\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_b}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_xn_b\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P9 Employer B tạo một tin của mình",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_xn_b}}\",\n  \"tieu_de\": \"Tin cua B {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_b}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái là Draft\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Draft\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P10 Ứng viên lưu hồ sơ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Trần Thị Xuất File\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"C#, sql ,C#,, Docker\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Hà Nội\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Ứng viên thử nghiệm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11 Ứng viên tải CV",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tieu_de",
+                  "value": "CV nhập xuất",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cv_xn\", pm.response.json().ma_cv);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P12 Employer A tạo tin để có đơn ứng tuyển",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_xn}}\",\n  \"tieu_de\": \"Tin xuat don {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_xn\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P13 Employer A gửi duyệt",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_xn}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_xn}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P14 Admin duyệt tin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_xn}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_xn}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P15 Ứng viên nộp đơn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Application/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Application",
+                "apply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_tin\": \"{{ma_tin_xn}}\",\n  \"ma_cv\": \"{{ma_cv_xn}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái đơn là Applied\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Applied\"); });",
+                  "pm.collectionVariables.set(\"ma_don_xn\", pm.response.json().ma_don);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P16 Khách tải tệp mẫu (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/template/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "template",
+                "jobs"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P17 Ứng viên tải tệp mẫu (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/template/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "template",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P18 Admin tải tệp mẫu (403, chỉ Employer)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/template/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "template",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P19 Employer tải tệp mẫu: Excel hợp lệ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/template/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "template",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là Excel .xlsx\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .xlsx\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".xlsx\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp ZIP thật (xlsx luôn bắt đầu bằng PK) và không rỗng\", function () { pm.expect(pm.response.text().slice(0, 2)).to.eql(\"PK\"); pm.expect(pm.response.size().body).to.be.above(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P20 Khách xuất tin (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P21 Ứng viên xuất tin (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P22 Khách xuất đơn ứng tuyển (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P23 Ứng viên xuất đơn ứng tuyển (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P24 Khách nhập tin (401)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P25 Ứng viên nhập tin (403)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_u}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P26 Admin nhập tin (403, chỉ Employer)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P27 Employer B nhập vào công ty của A (403)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_b}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P28 Thiếu mã công ty (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P29 Công ty không tồn tại (404)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty=c-khong-ton-tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "c-khong-ton-tai"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P30 Không gửi tệp (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "ghi_chu",
+                  "value": "khong co tep",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P31 Tệp sai đuôi .txt (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-sai-duoi.txt"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P32 Tệp đuôi .xlsx nhưng thực chất là văn bản (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-gia-xlsx.xlsx"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });",
+                  "pm.test(\"Báo không phải Excel hợp lệ\", function () { pm.expect(pm.response.json().title).to.include(\"Excel\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P33 Tệp nhị phân đổi đuôi thành .csv (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhi-phan.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P34 Tệp CSV thiếu cột bắt buộc tieu_de (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-thieu-cot.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });",
+                  "pm.test(\"Nêu tên cột thiếu\", function () { pm.expect(pm.response.json().title).to.include(\"tieu_de\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P35 Tệp chỉ có dòng tiêu đề, không có dữ liệu (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-chi-co-tieu-de.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P36 Tệp có 1001 dòng dữ liệu, vượt giới hạn 1000 (400)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-1001-dong.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P37 Sau các lần bị từ chối: chưa có tin nào được nhập (chỉ có 1 tin tạo ở bước chuẩn bị)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/manage-search?ma_nguoi_tao={{ma_nguoi_xn_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "manage-search"
+              ],
+              "query": [
+                {
+                  "key": "ma_nguoi_tao",
+                  "value": "{{ma_nguoi_xn_e}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Chỉ có 1 tin\", function () { pm.expect(total).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P38 Nhập CSV hợp lệ: 3 tin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Tổng, thành công, thất bại là 3, 3, 0\", function () { pm.expect([kq.tong, kq.thanh_cong, kq.that_bai]).to.eql([3, 3, 0]); });",
+                  "pm.test(\"Không có lỗi\", function () { pm.expect(kq.loi.length).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P39 Nhập Excel hợp lệ: 2 tin (dòng trống được bỏ qua)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-hop-le.xlsx"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Tổng, thành công, thất bại là 2, 2, 0\", function () { pm.expect([kq.tong, kq.thanh_cong, kq.that_bai]).to.eql([2, 2, 0]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P40 Nhập CSV có dòng lỗi: 1 tin được tạo, 5 dòng báo lỗi kèm số dòng",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-nhap-co-loi.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Tổng, thành công, thất bại là 6, 1, 5\", function () { pm.expect([kq.tong, kq.thanh_cong, kq.that_bai]).to.eql([6, 1, 5]); });",
+                  "pm.test(\"Số dòng lỗi (dòng 1 là tiêu đề, dữ liệu bắt đầu từ dòng 2)\", function () { pm.expect(kq.loi.map(function (l) { return l.dong; })).to.eql([3, 4, 5, 6, 7]); });",
+                  "pm.test(\"Dòng 3: thiếu tiêu đề\", function () { pm.expect(kq.loi[0].thong_bao).to.include(\"Tiêu đề là bắt buộc\"); });",
+                  "pm.test(\"Dòng 4: lương ngược\", function () { pm.expect(kq.loi[1].thong_bao).to.include(\"Mức lương tối thiểu không được lớn hơn\"); });",
+                  "pm.test(\"Dòng 5: hạn nộp ở quá khứ\", function () { pm.expect(kq.loi[2].thong_bao).to.include(\"Hạn nộp hồ sơ phải ở trong tương lai\"); });",
+                  "pm.test(\"Dòng 6: lương không phải số\", function () { pm.expect(kq.loi[3].thong_bao).to.include(\"luong_toi_thieu\"); });",
+                  "pm.test(\"Dòng 7: tiêu đề quá dài\", function () { pm.expect(kq.loi[4].thong_bao).to.include(\"tối đa 200 ký tự\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P41 Nhập CSV dùng dấu chấm phẩy và ngày dd/MM/yyyy: 2 tin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-dau-cham-phay.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Tổng, thành công, thất bại là 2, 2, 0\", function () { pm.expect([kq.tong, kq.thanh_cong, kq.that_bai]).to.eql([2, 2, 0]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P42 Nhập CSV có ô công thức: tin được tạo, công thức chỉ là chữ",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-cong-thuc.csv"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Tổng, thành công, thất bại là 1, 1, 0\", function () { pm.expect([kq.tong, kq.thanh_cong, kq.that_bai]).to.eql([1, 1, 0]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P43 Nhập Excel có ô công thức: dòng công thức bị từ chối, dòng bên cạnh vẫn nhập",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/import/jobs?ma_cong_ty={{ma_cong_ty_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "import",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "ma_cong_ty",
+                  "value": "{{ma_cong_ty_xn}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "tin-cong-thuc.xlsx"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const kq = pm.response.json();",
+                  "pm.test(\"Tổng, thành công, thất bại là 2, 1, 1\", function () { pm.expect([kq.tong, kq.thanh_cong, kq.that_bai]).to.eql([2, 1, 1]); });",
+                  "pm.test(\"Dòng lỗi là dòng 2\", function () { pm.expect(kq.loi[0].dong).to.eql(2); });",
+                  "pm.test(\"Nêu lý do là công thức\", function () { pm.expect(kq.loi[0].thong_bao).to.include(\"công thức\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P44 Kiểm tra dữ liệu đã nhập: đúng 11 tin (10 tin nhập, 1 tin ở bước chuẩn bị)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/manage-search?ma_nguoi_tao={{ma_nguoi_xn_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "manage-search"
+              ],
+              "query": [
+                {
+                  "key": "ma_nguoi_tao",
+                  "value": "{{ma_nguoi_xn_e}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Có đúng 11 tin\", function () { pm.expect(total).to.eql(11); });",
+                  "const theoTen = function (t) { return items.filter(function (x) { return x.tieu_de === t; })[0]; };",
+                  "pm.test(\"10 tin nhập đều ở trạng thái Draft\", function () { pm.expect(items.filter(function (x) { return x.trang_thai === \"Draft\"; }).length).to.eql(10); });",
+                  "pm.test(\"Tin nhập từ CSV: đúng dữ liệu, thuộc công ty A, người tạo là Employer A\", function () { const t = theoTen(\"Lập trình viên C# nhập CSV\"); pm.expect(t).to.be.an(\"object\"); pm.expect(t.luong_toi_thieu).to.eql(15000000); pm.expect(t.luong_toi_da).to.eql(25000000); pm.expect(t.dia_diem).to.eql(\"Hà Nội\"); pm.expect(t.ky_nang).to.eql(\"C#, SQL Server\"); pm.expect(t.trang_thai).to.eql(\"Draft\"); pm.expect(t.ma_cong_ty).to.eql(pm.collectionVariables.get(\"ma_cong_ty_xn\")); pm.expect(t.ma_nguoi_tao).to.eql(pm.collectionVariables.get(\"ma_nguoi_xn_e\")); pm.expect(t.han_nop).to.include(\"2099-12-31\"); });",
+                  "pm.test(\"Ô trống được lưu là null\", function () { const t = theoTen(\"Thực tập sinh nhập CSV\"); pm.expect(t).to.be.an(\"object\"); pm.expect(t.luong_toi_thieu === null || t.luong_toi_thieu === undefined).to.eql(true); pm.expect(t.han_nop === null || t.han_nop === undefined).to.eql(true); });",
+                  "pm.test(\"Tin nhập từ Excel: số và ngày đọc đúng\", function () { const t = theoTen(\"Kỹ sư dữ liệu nhập Excel\"); pm.expect(t).to.be.an(\"object\"); pm.expect(t.luong_toi_thieu).to.eql(20000000); pm.expect(t.luong_toi_da).to.eql(35000000); pm.expect(t.han_nop).to.include(\"2099-12-31\"); });",
+                  "pm.test(\"Ngày dd/MM/yyyy đọc đúng\", function () { const t = theoTen(\"Kế toán tổng hợp chấm phẩy\"); pm.expect(t).to.be.an(\"object\"); pm.expect(t.han_nop).to.include(\"2099-12-31\"); });",
+                  "pm.test(\"Chỉ dòng hợp lệ được nhập: không có tin của dòng lỗi\", function () { pm.expect(theoTen(\"Dòng 2 hợp lệ nhập lỗi\")).to.be.an(\"object\"); [\"Dòng 4 lương ngược\", \"Dòng 5 hạn nộp quá khứ\", \"Dòng 6 lương không phải số\"].forEach(function (t) { pm.expect(theoTen(t)).to.eql(undefined); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P45 Employer A xuất tin CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_tin,tieu_de,ten_cong_ty,dia_diem,loai_hinh,ky_nang,luong_toi_thieu,luong_toi_da,trang_thai,han_nop,ngay_tao\"); });",
+                  "pm.test(\"Có đúng 12 dòng (1 dòng tiêu đề và 11 dòng dữ liệu)\", function () { pm.expect(dong.length).to.eql(12); });",
+                  "pm.test(\"Có tin nhập từ CSV\", function () { pm.expect(csv).to.include(\"Lập trình viên C# nhập CSV\"); });",
+                  "pm.test(\"Có tin nhập từ Excel\", function () { pm.expect(csv).to.include(\"Kỹ sư dữ liệu nhập Excel\"); });",
+                  "pm.test(\"Có tin tạo ở bước chuẩn bị\", function () { pm.expect(csv).to.include(\"Tin xuat don {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });",
+                  "pm.test(\"Có tên công ty\", function () { pm.expect(csv).to.include(\"Công ty Nhập xuất A\"); });",
+                  "pm.test(\"Tiếng Việt có dấu đúng\", function () { pm.expect(csv).to.include(\"Hà Nội\"); });",
+                  "pm.test(\"Không lộ tin của Employer B\", function () { pm.expect(csv).to.not.include(\"Tin cua B\"); });",
+                  "pm.test(\"Ô bắt đầu bằng dấu = được thêm dấu ' đứng trước (chống chèn công thức)\", function () { pm.expect(csv).to.include(\"'=HYPERLINK\"); });",
+                  "pm.test(\"Không có ô nào bắt đầu bằng = (sẽ bị Excel hiểu là công thức)\", function () { pm.expect(csv).to.not.match(/(^|[,\\n\"])=/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P46 Employer A xuất tin Excel (format=xlsx)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs?format=xlsx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "xlsx"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là Excel .xlsx\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .xlsx\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".xlsx\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp ZIP thật (xlsx luôn bắt đầu bằng PK) và không rỗng\", function () { pm.expect(pm.response.text().slice(0, 2)).to.eql(\"PK\"); pm.expect(pm.response.size().body).to.be.above(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P47 Employer A xuất tin không nêu định dạng: mặc định là Excel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là Excel .xlsx\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .xlsx\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".xlsx\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp ZIP thật (xlsx luôn bắt đầu bằng PK) và không rỗng\", function () { pm.expect(pm.response.text().slice(0, 2)).to.eql(\"PK\"); pm.expect(pm.response.size().body).to.be.above(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P48 Định dạng không hợp lệ pdf (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs?format=pdf",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "pdf"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P49 Employer B xuất tin CSV: chỉ thấy tin của mình",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_b}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_tin,tieu_de,ten_cong_ty,dia_diem,loai_hinh,ky_nang,luong_toi_thieu,luong_toi_da,trang_thai,han_nop,ngay_tao\"); });",
+                  "pm.test(\"Có đúng 2 dòng (1 dòng tiêu đề và 1 dòng dữ liệu)\", function () { pm.expect(dong.length).to.eql(2); });",
+                  "pm.test(\"Có tin của B\", function () { pm.expect(csv).to.include(\"Tin cua B {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });",
+                  "pm.test(\"Không thấy tin nhập của A\", function () { pm.expect(csv).to.not.include(\"nhập CSV\"); });",
+                  "pm.test(\"Không thấy tin của A\", function () { pm.expect(csv).to.not.include(\"Tin xuat don {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P50 Admin xuất tin CSV: thấy tin của mọi Employer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/jobs?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "jobs"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_tin,tieu_de,ten_cong_ty,dia_diem,loai_hinh,ky_nang,luong_toi_thieu,luong_toi_da,trang_thai,han_nop,ngay_tao\"); });",
+                  "pm.test(\"Có tin của A\", function () { pm.expect(csv).to.include(\"Tin xuat don {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });",
+                  "pm.test(\"Có tin của B\", function () { pm.expect(csv).to.include(\"Tin cua B {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });",
+                  "pm.test(\"Có tin nhập từ CSV\", function () { pm.expect(csv).to.include(\"Lập trình viên C# nhập CSV\"); });",
+                  "pm.test(\"Nhiều dòng hơn riêng A (cả dữ liệu mẫu của hệ thống)\", function () { pm.expect(dong.length).to.be.above(13); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P51 Employer A xuất đơn ứng tuyển CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_don,tieu_de_tin,ten_cong_ty,ho_ten_ung_vien,email,so_dien_thoai,ten_cv,trang_thai,ngay_nop,ngay_cap_nhat\"); });",
+                  "pm.test(\"Có đúng 2 dòng (1 dòng tiêu đề và 1 dòng dữ liệu)\", function () { pm.expect(dong.length).to.eql(2); });",
+                  "pm.test(\"Đúng đơn của ứng viên: mã đơn, họ tên, email, tên tin, trạng thái\", function () { pm.expect(csv).to.include(pm.collectionVariables.get(\"ma_don_xn\")); pm.expect(csv).to.include(\"Trần Thị Xuất File\"); pm.expect(csv).to.include(\"pmxnu\" + pm.collectionVariables.get(\"hau_to\") + \"@example.com\"); pm.expect(csv).to.include(\"Tin xuat don {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); pm.expect(csv).to.include(\"Applied\"); });",
+                  "pm.test(\"Có tên CV\", function () { pm.expect(csv).to.include(\"CV nhập xuất\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P52 Employer A xuất đơn ứng tuyển Excel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications?format=xlsx",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "xlsx"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là Excel .xlsx\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .xlsx\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".xlsx\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp ZIP thật (xlsx luôn bắt đầu bằng PK) và không rỗng\", function () { pm.expect(pm.response.text().slice(0, 2)).to.eql(\"PK\"); pm.expect(pm.response.size().body).to.be.above(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P53 Định dạng đơn không hợp lệ (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications?format=doc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "doc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P54 Employer B xuất đơn: không thấy đơn vào tin của A",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_b}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_don,tieu_de_tin,ten_cong_ty,ho_ten_ung_vien,email,so_dien_thoai,ten_cv,trang_thai,ngay_nop,ngay_cap_nhat\"); });",
+                  "pm.test(\"Có đúng 1 dòng (1 dòng tiêu đề và 0 dòng dữ liệu)\", function () { pm.expect(dong.length).to.eql(1); });",
+                  "pm.test(\"Không lộ email ứng viên\", function () { pm.expect(csv).to.not.include(\"pmxnu\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P55 Admin xuất đơn: thấy đơn của A",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Exchange/export/applications?format=csv",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Exchange",
+                "export",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "format",
+                  "value": "csv"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_don,tieu_de_tin,ten_cong_ty,ho_ten_ung_vien,email,so_dien_thoai,ten_cv,trang_thai,ngay_nop,ngay_cap_nhat\"); });",
+                  "pm.test(\"Có đơn của ứng viên thử\", function () { pm.expect(csv).to.include(pm.collectionVariables.get(\"ma_don_xn\")); pm.expect(csv).to.include(\"Trần Thị Xuất File\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P56 Nhật ký: Employer A xuất tệp 5 lần thành công (lần định dạng sai không ghi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Audit/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Audit",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50,\n  \"ma_nguoi_dung\": \"{{ma_nguoi_xn_e}}\",\n  \"hanh_dong\": \"export\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "const ct = items.map(function (x) { return JSON.parse(x.chi_tiet); });",
+                  "pm.test(\"Có đúng 5 dòng\", function () { pm.expect(total).to.eql(5); });",
+                  "pm.test(\"Đối tượng theo thứ tự mới nhất trước\", function () { pm.expect(items.map(function (x) { return x.doi_tuong; })).to.eql([\"application\",\"application\",\"job\",\"job\",\"job\"]); });",
+                  "pm.test(\"Tham số format được ghi lại\", function () { pm.expect(ct.map(function (c) { return c.truy_van ? c.truy_van.format : null; })).to.eql([\"xlsx\",\"csv\",null,\"xlsx\",\"csv\"]); });",
+                  "pm.test(\"Mã trạng thái đều là 200\", function () { pm.expect(ct.map(function (c) { return c.ma_trang_thai; })).to.eql([200,200,200,200,200]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P57 Nhật ký: Employer B xuất tệp 2 lần",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Audit/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Audit",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50,\n  \"ma_nguoi_dung\": \"{{ma_nguoi_xn_b}}\",\n  \"hanh_dong\": \"export\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Có đúng 2 dòng\", function () { pm.expect(total).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P58 Nhật ký: Employer A nhập tệp 6 lần thành công (lần bị từ chối không ghi)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Audit/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Audit",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50,\n  \"ma_nguoi_dung\": \"{{ma_nguoi_xn_e}}\",\n  \"hanh_dong\": \"import\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "const ct = items.map(function (x) { return JSON.parse(x.chi_tiet); });",
+                  "pm.test(\"Có đúng 6 dòng\", function () { pm.expect(total).to.eql(6); });",
+                  "pm.test(\"Đều là nhập tin, ghi mã công ty A\", function () { items.forEach(function (x, i) { pm.expect(x.doi_tuong).to.eql(\"job\"); pm.expect(ct[i].truy_van.ma_cong_ty).to.eql(pm.collectionVariables.get(\"ma_cong_ty_xn\")); pm.expect(ct[i].ma_trang_thai).to.eql(200); }); });",
+                  "pm.test(\"Không ghi nội dung tệp\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"HYPERLINK\"); pm.expect(t).to.not.include(\"Lập trình viên\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P59 Dọn: Employer A xoá tin đã đăng",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_xn}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_xn}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_xn_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P60 Dọn: Admin xoá tài khoản Employer A",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_xn_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_xn_e}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P61 Dọn: Admin xoá tài khoản Employer B",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_xn_b}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_xn_b}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
                 ]
               }
             }

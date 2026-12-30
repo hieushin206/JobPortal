@@ -86,4 +86,7 @@ public static class StoredProcedures
     public const string PhienBanGhi = "usp_phien_ban_ghi";
     public const string PhienBanLietKe = "usp_phien_ban_liet_ke";
     public const string TinTuyenDungKhoiPhuc = "usp_tin_tuyen_dung_khoi_phuc";
+
+    public const string TinTuyenDungXuat = "usp_tin_tuyen_dung_xuat";
+    public const string DonUngTuyenXuat = "usp_don_ung_tuyen_xuat";
 }

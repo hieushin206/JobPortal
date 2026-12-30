@@ -1,0 +1,7 @@
+﻿tieu_de,mo_ta,yeu_cau,ky_nang,dia_diem,loai_hinh,luong_toi_thieu,luong_toi_da,han_nop
+Dòng 2 hợp lệ nhập lỗi,Mô tả hợp lệ,,,Đà Nẵng,Full-time,10000000,20000000,2099-12-31
+,Dòng 3 thiếu tiêu đề,,,,,,,
+Dòng 4 lương ngược,Mô tả,,,,,30000000,10000000,
+Dòng 5 hạn nộp quá khứ,Mô tả,,,,,,,2020-01-01
+Dòng 6 lương không phải số,Mô tả,,,,,abc,,
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT,Dòng 7 tiêu đề quá dài,,,,,,,

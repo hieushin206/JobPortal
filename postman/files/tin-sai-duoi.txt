@@ -1,0 +1,2 @@
+﻿tieu_de,mo_ta,yeu_cau,ky_nang,dia_diem,loai_hinh,luong_toi_thieu,luong_toi_da,han_nop
+Tin sai đuôi,Mô tả,,,,,,,

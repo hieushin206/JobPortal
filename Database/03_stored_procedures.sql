@@ -1554,3 +1554,41 @@ BEGIN
     SELECT CASE WHEN @@ROWCOUNT = 1 THEN 'OK' ELSE 'CHUA_XOA' END AS ket_qua;
 END
 GO
+/* ===== Việc 16.1: xuất Excel, CSV ===== */
+
+CREATE OR ALTER PROCEDURE dbo.usp_tin_tuyen_dung_xuat
+    @ma_nguoi_tao VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP (50000)
+           t.ma_tin, t.ma_cong_ty, c.ten_cong_ty, t.ma_nguoi_tao, t.tieu_de, t.mo_ta, t.yeu_cau, t.ky_nang,
+           t.dia_diem, t.loai_hinh, t.luong_toi_thieu, t.luong_toi_da, t.trang_thai, t.ly_do_tu_choi,
+           t.han_nop, t.ngay_tao, t.ngay_cap_nhat, t.ngay_dang
+    FROM dbo.tin_tuyen_dung t
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    WHERE t.da_xoa = 0
+      AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+    ORDER BY t.ngay_tao DESC, t.ma_tin;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_don_ung_tuyen_xuat
+    @ma_nguoi_tao VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP (50000)
+           d.ma_don, t.tieu_de, c.ten_cong_ty, u.ho_ten AS ho_ten_ung_vien, n.email, u.so_dien_thoai,
+           v.ten_cv, d.trang_thai, d.ngay_nop, d.ngay_cap_nhat
+    FROM dbo.don_ung_tuyen d
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    INNER JOIN dbo.cong_ty c ON c.ma_cong_ty = t.ma_cong_ty
+    INNER JOIN dbo.ung_vien u ON u.ma_ung_vien = d.ma_ung_vien
+    INNER JOIN dbo.nguoi_dung n ON n.ma_nguoi_dung = u.ma_nguoi_dung
+    LEFT JOIN dbo.ho_so_cv v ON v.ma_cv = d.ma_cv
+    WHERE t.da_xoa = 0
+      AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+    ORDER BY d.ngay_nop DESC, d.ma_don;
+END
+GO

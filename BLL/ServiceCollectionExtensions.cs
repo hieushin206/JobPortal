@@ -30,6 +30,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IThongBaoBusiness, ThongBaoBusiness>();
         services.AddScoped<INhatKyBusiness, NhatKyBusiness>();
         services.AddScoped<IPhienBanBusiness, PhienBanBusiness>();
+        services.AddScoped<IXuatNhapBusiness, XuatNhapBusiness>();
         return services;
     }
 }
