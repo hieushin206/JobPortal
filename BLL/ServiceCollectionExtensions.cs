@@ -32,6 +32,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IPhienBanBusiness, PhienBanBusiness>();
         services.AddScoped<IXuatNhapBusiness, XuatNhapBusiness>();
         services.AddScoped<IPdfBusiness, PdfBusiness>();
+        services.AddScoped<IBaoCaoBusiness, BaoCaoBusiness>();
         return services;
     }
 }

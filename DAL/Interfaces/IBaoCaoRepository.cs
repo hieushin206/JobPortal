@@ -9,4 +9,7 @@ public interface IBaoCaoRepository
 
     /// <summary>Số đơn theo từng trạng thái. Chỉ trả các trạng thái có đơn.</summary>
     Task<List<DongPipeline>> PipelineAsync(string maNguoiTao);
+
+    /// <summary>Số tin và số đơn theo từng tháng, tháng cũ nhất đứng đầu. Luôn đủ soThang dòng.</summary>
+    Task<List<ThongKeThang>> TheoThangAsync(string maNguoiTao, int soThang);
 }

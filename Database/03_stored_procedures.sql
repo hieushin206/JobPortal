@@ -1639,3 +1639,26 @@ BEGIN
     GROUP BY d.trang_thai;
 END
 GO
+CREATE OR ALTER PROCEDURE dbo.usp_bao_cao_theo_thang
+    @ma_nguoi_tao VARCHAR(50) = NULL,
+    @so_thang     INT = 6
+AS
+BEGIN
+    SET NOCOUNT ON;
+    IF @so_thang < 1  SET @so_thang = 1;
+    IF @so_thang > 12 SET @so_thang = 12;
+
+    SELECT CONVERT(CHAR(7), m.dau_thang, 120) AS thang,
+           (SELECT COUNT(*) FROM dbo.tin_tuyen_dung t
+             WHERE t.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+               AND t.ngay_tao >= m.dau_thang AND t.ngay_tao < DATEADD(MONTH, 1, m.dau_thang)) AS so_tin,
+           (SELECT COUNT(*) FROM dbo.don_ung_tuyen d
+             INNER JOIN dbo.tin_tuyen_dung t2 ON t2.ma_tin = d.ma_tin
+             WHERE t2.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR t2.ma_nguoi_tao = @ma_nguoi_tao)
+               AND d.ngay_nop >= m.dau_thang AND d.ngay_nop < DATEADD(MONTH, 1, m.dau_thang)) AS so_don
+    FROM (SELECT DATEADD(MONTH, -v.n, DATEFROMPARTS(YEAR(SYSUTCDATETIME()), MONTH(SYSUTCDATETIME()), 1)) AS dau_thang
+          FROM (VALUES (0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11)) v(n)
+          WHERE v.n < @so_thang) m
+    ORDER BY m.dau_thang;
+END
+GO

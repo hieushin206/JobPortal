@@ -26,4 +26,12 @@ public class BaoCaoRepository : IBaoCaoRepository
             new { ma_nguoi_tao = maNguoiTao });
         return kq.ToList();
     }
+
+    public async Task<List<ThongKeThang>> TheoThangAsync(string maNguoiTao, int soThang)
+    {
+        using var conn = _factory.CreateConnection();
+        var kq = await conn.QuerySpAsync<ThongKeThang>(StoredProcedures.BaoCaoTheoThang,
+            new { ma_nguoi_tao = maNguoiTao, so_thang = soThang });
+        return kq.ToList();
+    }
 }
