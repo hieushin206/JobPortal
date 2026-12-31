@@ -54,6 +54,21 @@ try
             };
         });
 
+    // ---------- Cache: Redis nếu có cấu hình, ngược lại dùng bộ nhớ ----------
+    var redis = builder.Configuration["Redis:Configuration"];
+    if (!string.IsNullOrWhiteSpace(redis))
+    {
+        builder.Services.AddStackExchangeRedisCache(o =>
+        {
+            o.Configuration = redis;
+            o.InstanceName = "jobportal:";
+        });
+    }
+    else
+    {
+        builder.Services.AddDistributedMemoryCache();
+    }
+
     builder.Services.AddBusinessLayer(config.GetConnectionString("DefaultConnection"));
     var cauHinhJwt = new CauHinhJwt
     {

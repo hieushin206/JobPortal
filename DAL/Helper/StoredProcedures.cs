@@ -95,4 +95,8 @@ public static class StoredProcedures
     public const string BaoCaoPipeline = "usp_bao_cao_pipeline";
 
     public const string BaoCaoTheoThang = "usp_bao_cao_theo_thang";
+
+    // danh mục
+    public const string DanhMucKyNang = "usp_danh_muc_ky_nang";
+    public const string DanhMucDiaDiem = "usp_danh_muc_dia_diem";
 }

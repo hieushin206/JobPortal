@@ -1662,3 +1662,35 @@ BEGIN
     ORDER BY m.dau_thang;
 END
 GO
+CREATE OR ALTER PROCEDURE dbo.usp_danh_muc_ky_nang
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 200
+           MIN(LTRIM(RTRIM(s.value))) AS ten,
+           COUNT(DISTINCT t.ma_tin)   AS so_tin
+    FROM dbo.tin_tuyen_dung t
+    CROSS APPLY STRING_SPLIT(t.ky_nang, ',') s
+    WHERE t.da_xoa = 0 AND t.trang_thai = 'Published'
+      AND (t.han_nop IS NULL OR t.han_nop >= SYSUTCDATETIME())
+      AND t.ky_nang IS NOT NULL AND LTRIM(RTRIM(s.value)) <> N''
+    GROUP BY LTRIM(RTRIM(s.value))
+    ORDER BY COUNT(DISTINCT t.ma_tin) DESC, MIN(LTRIM(RTRIM(s.value)));
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_danh_muc_dia_diem
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP 100
+           LTRIM(RTRIM(t.dia_diem)) AS ten,
+           COUNT(*)                 AS so_tin
+    FROM dbo.tin_tuyen_dung t
+    WHERE t.da_xoa = 0 AND t.trang_thai = 'Published'
+      AND (t.han_nop IS NULL OR t.han_nop >= SYSUTCDATETIME())
+      AND t.dia_diem IS NOT NULL AND LTRIM(RTRIM(t.dia_diem)) <> N''
+    GROUP BY LTRIM(RTRIM(t.dia_diem))
+    ORDER BY COUNT(*) DESC, LTRIM(RTRIM(t.dia_diem));
+END
+GO

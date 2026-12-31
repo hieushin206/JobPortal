@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "613badbc-0a12-4f37-bc22-0f6b013e64db",
+    "_postman_id": "5810674b-55e3-4243-bdc7-c17d897b30ce",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -18,6 +18,38 @@
     }
   ],
   "variable": [
+    {
+      "key": "token_ch_e",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_ch_e",
+      "value": ""
+    },
+    {
+      "key": "token_ch_a",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_ch_a",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_ch",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_ch_1",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_ch_2",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_ch_3",
+      "value": ""
+    },
     {
       "key": "token_bc_e",
       "value": ""
@@ -40225,7 +40257,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/Report/summary",
+              "raw": "{{baseUrl}}/api/Report/summary?refresh=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -40233,6 +40265,12 @@
                 "api",
                 "Report",
                 "summary"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
               ]
             },
             "auth": {
@@ -40309,7 +40347,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/Report/summary",
+              "raw": "{{baseUrl}}/api/Report/summary?refresh=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -40317,6 +40355,12 @@
                 "api",
                 "Report",
                 "summary"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
               ]
             },
             "auth": {
@@ -40726,7 +40770,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/Report/monthly?months=2",
+              "raw": "{{baseUrl}}/api/Report/monthly?months=2&refresh=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -40739,6 +40783,10 @@
                 {
                   "key": "months",
                   "value": "2"
+                },
+                {
+                  "key": "refresh",
+                  "value": "true"
                 }
               ]
             },
@@ -40861,7 +40909,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/Report/pipeline",
+              "raw": "{{baseUrl}}/api/Report/pipeline?refresh=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -40869,6 +40917,12 @@
                 "api",
                 "Report",
                 "pipeline"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
               ]
             },
             "auth": {
@@ -40945,7 +40999,7 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/Report/pipeline",
+              "raw": "{{baseUrl}}/api/Report/pipeline?refresh=true",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -40953,6 +41007,12 @@
                 "api",
                 "Report",
                 "pipeline"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
               ]
             },
             "auth": {
@@ -41176,6 +41236,1894 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "22. Bộ nhớ đệm (cache): danh mục và báo cáo",
+      "item": [
+        {
+          "name": "CH1 Đăng ký Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmche{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmche{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Employer\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('hau_to')) { pm.collectionVariables.set('hau_to', Date.now().toString().slice(-9)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH2 Đăng nhập Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmche{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_ch_e\", j.token); pm.collectionVariables.set(\"ma_nguoi_ch_e\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH3 Đăng ký ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmcha{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmcha{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH4 Đăng nhập ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmcha{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_ch_a\", j.token); pm.collectionVariables.set(\"ma_nguoi_ch_a\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH5 Employer tạo công ty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Cache\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_ch\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH6 Employer tạo tin 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_ch}}\",\n  \"tieu_de\": \"Tin cache 1 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"SkillCache{{hau_to}}, Docker\",\n  \"dia_diem\": \"Dia diem cache {{hau_to}}\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_ch_1\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH7 Employer gửi duyệt tin 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_1}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_1}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH8 Admin duyệt tin 1",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_1}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_1}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH9 Admin làm mới danh mục kỹ năng: MISS, có kỹ năng mới với 1 tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 1\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(1); });",
+                  "pm.test(\"Mỗi mục có ten (chuỗi) và so_tin (số dương)\", function () { pm.response.json().forEach(function (x) { pm.expect(x.ten).to.be.a(\"string\").and.not.empty; pm.expect(x.so_tin).to.be.a(\"number\").and.to.be.above(0); }); });",
+                  "pm.test(\"Sắp xếp theo số tin giảm dần\", function () { const d = pm.response.json().map(function (x) { return x.so_tin; }); pm.expect(d).to.eql(d.slice().sort(function (a, b) { return b - a; })); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH10 Khách xem danh mục kỹ năng: HIT (không cần đăng nhập)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 1\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(1); });",
+                  "pm.test(\"Kỹ năng Docker cũng có mặt\", function () { pm.expect(pm.response.json().some(function (x) { return x.ten === \"Docker\"; })).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH11 Employer tạo tin 2 cùng kỹ năng và địa điểm",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_ch}}\",\n  \"tieu_de\": \"Tin cache 2 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"SkillCache{{hau_to}}, Docker\",\n  \"dia_diem\": \"Dia diem cache {{hau_to}}\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_ch_2\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH12 Employer gửi duyệt tin 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_2}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_2}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH13 Admin duyệt tin 2",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_2}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_2}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH14 Khách xem lại: vẫn HIT và số tin còn cũ (1) vì cache chưa hết hạn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 1\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH15 Khách gửi refresh=true: bị bỏ qua, vẫn HIT và số cũ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 1\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH16 Employer gửi refresh=true: cũng bị bỏ qua (chỉ Admin được làm mới)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 1\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH17 Admin làm mới: MISS và số tin mới (2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 2\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH18 Khách xem: HIT và đã thấy số mới (2)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "const ds = pm.response.json(); const ten = \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 2\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH19 Admin làm mới danh mục địa điểm: MISS, địa điểm mới có 2 tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/locations?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "locations"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "const ds = pm.response.json(); const ten = \"Dia diem cache \" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 2\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(2); });",
+                  "pm.test(\"Mỗi mục có ten (chuỗi) và so_tin (số dương)\", function () { pm.response.json().forEach(function (x) { pm.expect(x.ten).to.be.a(\"string\").and.not.empty; pm.expect(x.so_tin).to.be.a(\"number\").and.to.be.above(0); }); });",
+                  "pm.test(\"Sắp xếp theo số tin giảm dần\", function () { const d = pm.response.json().map(function (x) { return x.so_tin; }); pm.expect(d).to.eql(d.slice().sort(function (a, b) { return b - a; })); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH20 Khách xem danh mục địa điểm: HIT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/locations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "locations"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "const ds = pm.response.json(); const ten = \"Dia diem cache \" + pm.collectionVariables.get(\"hau_to\"); const m = ds.filter(function (x) { return x.ten === ten; });pm.test(\"Có mục \\\"\" + ten + \"\\\" với so_tin = 2\", function () { pm.expect(m.length).to.eql(1); pm.expect(m[0].so_tin).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH21 Báo cáo: Khách vẫn bị chặn (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH22 Báo cáo: Ứng viên vẫn bị chặn (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH23 Employer xem tổng quan lần đầu: MISS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"Có 2 tin\", function () { pm.expect(pm.response.json().tong_tin).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH24 Employer xem lại ngay: HIT, cùng số liệu",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "pm.test(\"Vẫn 2 tin\", function () { pm.expect(pm.response.json().tong_tin).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH25 Employer tạo thêm tin 3 (Draft)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_ch}}\",\n  \"tieu_de\": \"Tin cache 3 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"SkillCache{{hau_to}}, Docker\",\n  \"dia_diem\": \"Dia diem cache {{hau_to}}\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_ch_3\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH26 Xem tổng quan: HIT, số liệu cũ (2) vì cache còn hạn 60 giây",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "pm.test(\"Số tin còn cũ\", function () { pm.expect(pm.response.json().tong_tin).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH27 Làm mới bằng refresh=true: MISS và số mới (3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"Số tin mới\", function () { pm.expect(pm.response.json().tong_tin).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH28 Xem lại: HIT và giữ số mới (3)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "pm.test(\"Số tin mới\", function () { pm.expect(pm.response.json().tong_tin).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH29 Mỗi người một cache riêng: Employer khác xem lần đầu vẫn là dữ liệu của họ",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/summary?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"Không lẫn dữ liệu với Employer thử\", function () { pm.expect(pm.response.json().tong_tin).to.not.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH30 Theo tháng months=2 lần đầu: MISS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/monthly?months=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "monthly"
+              ],
+              "query": [
+                {
+                  "key": "months",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"2 dòng\", function () { pm.expect(pm.response.json().length).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH31 Theo tháng months=2 lần hai: HIT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/monthly?months=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "monthly"
+              ],
+              "query": [
+                {
+                  "key": "months",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });",
+                  "pm.test(\"2 dòng\", function () { pm.expect(pm.response.json().length).to.eql(2); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH32 Theo tháng months=4: khoá cache khác nên MISS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/monthly?months=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "monthly"
+              ],
+              "query": [
+                {
+                  "key": "months",
+                  "value": "4"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"4 dòng\", function () { pm.expect(pm.response.json().length).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH33 months không hợp lệ vẫn 400 và không đi vào cache",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/monthly?months=13",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "monthly"
+              ],
+              "query": [
+                {
+                  "key": "months",
+                  "value": "13"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH34 Pipeline lần đầu: MISS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/pipeline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "pipeline"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"Đủ 7 bước\", function () { pm.expect(pm.response.json().cac_buoc.length).to.eql(7); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH35 Pipeline lần hai: HIT",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Report/pipeline",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Report",
+                "pipeline"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là HIT\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"HIT\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH36 Dọn: Employer xoá tin 1",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH37 Dọn: Employer xoá tin 2",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH38 Dọn: Employer xoá tin 3",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_ch_3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_ch_3}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH39 Dọn: Employer xoá công ty",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/{{ma_cong_ty_ch}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "{{ma_cong_ty_ch}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_ch_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH40 Dọn: Admin xoá tài khoản Employer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_ch_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_ch_e}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH41 Dọn: Admin xoá tài khoản ứng viên",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_ch_a}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_ch_a}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH42 Dọn: Admin làm mới danh mục để không còn dữ liệu thử",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/skills?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "skills"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });",
+                  "pm.test(\"Kỹ năng thử không còn\", function () { pm.expect(pm.response.json().some(function (x) { return x.ten === \"SkillCache\" + pm.collectionVariables.get(\"hau_to\"); })).to.eql(false); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CH43 Dọn: Admin làm mới danh mục địa điểm",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Catalog/locations?refresh=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Catalog",
+                "locations"
+              ],
+              "query": [
+                {
+                  "key": "refresh",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });"
                 ]
               }
             }
