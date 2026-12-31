@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "5810674b-55e3-4243-bdc7-c17d897b30ce",
+    "_postman_id": "1af92a0d-5840-46d3-8a5c-945292e9cb9c",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -18,6 +18,58 @@
     }
   ],
   "variable": [
+    {
+      "key": "token_tv_e",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_tv_e",
+      "value": ""
+    },
+    {
+      "key": "token_tv_a",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_tv_a",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_tv",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_tv_1",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_tv_2",
+      "value": ""
+    },
+    {
+      "key": "ma_tv_1",
+      "value": ""
+    },
+    {
+      "key": "ma_tv_2",
+      "value": ""
+    },
+    {
+      "key": "ma_tv_3",
+      "value": ""
+    },
+    {
+      "key": "ma_tv_4",
+      "value": ""
+    },
+    {
+      "key": "ma_tv_ad",
+      "value": ""
+    },
+    {
+      "key": "tv_lan",
+      "value": ""
+    },
     {
       "key": "token_ch_e",
       "value": ""
@@ -43124,6 +43176,2118 @@
                 "exec": [
                   "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
                   "pm.test(\"Header X-Cache là MISS\", function () { pm.expect(pm.response.headers.get(\"X-Cache\")).to.eql(\"MISS\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "23. Tác vụ chạy nền (hàng đợi xuất tệp)",
+      "item": [
+        {
+          "name": "TV1 Đăng ký Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmtve{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmtve{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Employer\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('hau_to')) { pm.collectionVariables.set('hau_to', Date.now().toString().slice(-9)); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV2 Đăng nhập Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmtve{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_tv_e\", j.token); pm.collectionVariables.set(\"ma_nguoi_tv_e\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV3 Đăng ký ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmtva{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmtva{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV4 Đăng nhập ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmtva{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_tv_a\", j.token); pm.collectionVariables.set(\"ma_nguoi_tv_a\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV5 Employer tạo công ty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Tác vụ nền\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_tv\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV6 Employer tạo tin 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_tv}}\",\n  \"tieu_de\": \"Tin tac vu 1 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_tv_1\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV7 Employer tạo tin 2",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_tv}}\",\n  \"tieu_de\": \"Tin tac vu 2 {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_tv_2\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV8 Khách đưa tác vụ vào hàng đợi (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"jobs-xlsx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV9 Ứng viên đưa tác vụ vào hàng đợi (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"jobs-xlsx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV10 Thiếu loại tệp (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV11 Loại tệp không hợp lệ (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"jobs-xls\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV12 Loại tệp chứa ký tự lạ (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"jobs-xlsx; DROP TABLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 400\", function () { pm.response.to.have.status(400); });",
+                  "pm.test(\"JSON lỗi có status = 400\", function () { pm.expect(pm.response.json().status).to.eql(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV13 Khách xem tác vụ (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/tv-bat-ky",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "tv-bat-ky"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV14 Ứng viên xem tác vụ (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/tv-bat-ky",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "tv-bat-ky"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV15 Tác vụ không tồn tại (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/tv-khong-ton-tai",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "tv-khong-ton-tai"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV16 Tải tác vụ không tồn tại (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/tv-khong-ton-tai/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "tv-khong-ton-tai",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV17 Employer xuất tin ra Excel chạy nền: nhận ngay 202",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"jobs-xlsx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 202\", function () { pm.response.to.have.status(202); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Hàng đợi nhận việc: trạng thái Queued, đúng loại, mã tv-...\", function () { pm.expect(j.trang_thai).to.eql(\"Queued\"); pm.expect(j.loai).to.eql(\"jobs-xlsx\"); pm.expect(j.ma_tac_vu).to.match(/^tv-[0-9a-f]{32}$/); pm.expect(j.ten_tep === null || j.ten_tep === undefined).to.eql(true); });",
+                  "pm.test(\"Có header Location trỏ tới tác vụ\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.include(j.ma_tac_vu); });",
+                  "pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "pm.collectionVariables.set(\"ma_tv_1\", j.ma_tac_vu);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV18 Theo dõi tác vụ Excel tin đến khi xong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp chạy",
+                  "setTimeout(function () {}, 700);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"tv_lan\") || 0);",
+                  "if ((j.trang_thai === \"Queued\" || j.trang_thai === \"Running\") && lan < 20) { pm.collectionVariables.set(\"tv_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"tv_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"Tác vụ đã Done (không Failed, không kẹt)\", function () { pm.expect(j.trang_thai).to.eql(\"Done\"); });",
+                  "  pm.test(\"Có tên tệp đúng loại, dung lượng, giờ hoàn thành; không có lỗi\", function () { pm.expect(j.ten_tep).to.include(\"tin-tuyen-dung\"); pm.expect(j.ten_tep).to.include(\".xlsx\"); pm.expect(j.dung_luong).to.be.above(0); pm.expect(j.ngay_hoan_thanh).to.be.a(\"string\"); pm.expect(j.loi === null || j.loi === undefined).to.eql(true); });",
+                  "  pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV19 Employer khác xem tác vụ này (404, không lộ là có tồn tại)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV20 Admin xem tác vụ của Employer (404, chỉ chủ tác vụ)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV21 Employer khác tải tệp (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_employer}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV22 Khách tải tệp (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}",
+                "download"
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"JSON lỗi có status = 401\", function () { pm.expect(pm.response.json().status).to.eql(401); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV23 Ứng viên tải tệp (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 403\", function () { pm.response.to.have.status(403); });",
+                  "pm.test(\"JSON lỗi có status = 403\", function () { pm.expect(pm.response.json().status).to.eql(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV24 Employer tải tệp Excel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_1}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_1}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là Excel .xlsx\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .xlsx\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".xlsx\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp ZIP thật (xlsx luôn bắt đầu bằng PK) và không rỗng\", function () { pm.expect(pm.response.text().slice(0, 2)).to.eql(\"PK\"); pm.expect(pm.response.size().body).to.be.above(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV25 Employer xuất tin ra CSV chạy nền",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"jobs-csv\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 202\", function () { pm.response.to.have.status(202); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Hàng đợi nhận việc: trạng thái Queued, đúng loại, mã tv-...\", function () { pm.expect(j.trang_thai).to.eql(\"Queued\"); pm.expect(j.loai).to.eql(\"jobs-csv\"); pm.expect(j.ma_tac_vu).to.match(/^tv-[0-9a-f]{32}$/); pm.expect(j.ten_tep === null || j.ten_tep === undefined).to.eql(true); });",
+                  "pm.test(\"Có header Location trỏ tới tác vụ\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.include(j.ma_tac_vu); });",
+                  "pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "pm.collectionVariables.set(\"ma_tv_2\", j.ma_tac_vu);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV26 Theo dõi tác vụ CSV tin đến khi xong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp chạy",
+                  "setTimeout(function () {}, 700);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"tv_lan\") || 0);",
+                  "if ((j.trang_thai === \"Queued\" || j.trang_thai === \"Running\") && lan < 20) { pm.collectionVariables.set(\"tv_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"tv_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"Tác vụ đã Done (không Failed, không kẹt)\", function () { pm.expect(j.trang_thai).to.eql(\"Done\"); });",
+                  "  pm.test(\"Có tên tệp đúng loại, dung lượng, giờ hoàn thành; không có lỗi\", function () { pm.expect(j.ten_tep).to.include(\"tin-tuyen-dung\"); pm.expect(j.ten_tep).to.include(\".csv\"); pm.expect(j.dung_luong).to.be.above(0); pm.expect(j.ngay_hoan_thanh).to.be.a(\"string\"); pm.expect(j.loi === null || j.loi === undefined).to.eql(true); });",
+                  "  pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV27 Employer tải tệp CSV: có 2 tin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_2}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_2}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là text/csv\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .csv\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".csv\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "const csv = pm.response.text(); const dong = csv.split(/\\r?\\n/).filter(function (l) { return l.trim() !== \"\"; });",
+                  "pm.test(\"Có đúng 3 dòng (1 dòng tiêu đề và 2 dòng dữ liệu)\", function () { pm.expect(dong.length).to.eql(3); });",
+                  "pm.test(\"Dòng tiêu đề cột đúng\", function () { pm.expect(dong[0]).to.include(\"ma_tin,tieu_de,ten_cong_ty,dia_diem,loai_hinh,ky_nang,luong_toi_thieu,luong_toi_da,trang_thai,han_nop,ngay_tao\"); });",
+                  "pm.test(\"Có tiêu đề tin 1\", function () { pm.expect(csv).to.include(\"Tin tac vu 1 {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });",
+                  "pm.test(\"Có tiêu đề tin 2\", function () { pm.expect(csv).to.include(\"Tin tac vu 2 {{hau_to}}\".replace(\"{{hau_to}}\", pm.collectionVariables.get(\"hau_to\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV28 Employer xuất đơn ứng tuyển ra Excel chạy nền",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"applications-xlsx\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 202\", function () { pm.response.to.have.status(202); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Hàng đợi nhận việc: trạng thái Queued, đúng loại, mã tv-...\", function () { pm.expect(j.trang_thai).to.eql(\"Queued\"); pm.expect(j.loai).to.eql(\"applications-xlsx\"); pm.expect(j.ma_tac_vu).to.match(/^tv-[0-9a-f]{32}$/); pm.expect(j.ten_tep === null || j.ten_tep === undefined).to.eql(true); });",
+                  "pm.test(\"Có header Location trỏ tới tác vụ\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.include(j.ma_tac_vu); });",
+                  "pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "pm.collectionVariables.set(\"ma_tv_3\", j.ma_tac_vu);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV29 Theo dõi tác vụ Excel đơn đến khi xong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_3}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_3}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp chạy",
+                  "setTimeout(function () {}, 700);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"tv_lan\") || 0);",
+                  "if ((j.trang_thai === \"Queued\" || j.trang_thai === \"Running\") && lan < 20) { pm.collectionVariables.set(\"tv_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"tv_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"Tác vụ đã Done (không Failed, không kẹt)\", function () { pm.expect(j.trang_thai).to.eql(\"Done\"); });",
+                  "  pm.test(\"Có tên tệp đúng loại, dung lượng, giờ hoàn thành; không có lỗi\", function () { pm.expect(j.ten_tep).to.include(\"don-ung-tuyen\"); pm.expect(j.ten_tep).to.include(\".xlsx\"); pm.expect(j.dung_luong).to.be.above(0); pm.expect(j.ngay_hoan_thanh).to.be.a(\"string\"); pm.expect(j.loi === null || j.loi === undefined).to.eql(true); });",
+                  "  pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV30 Employer tải tệp Excel đơn",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_3}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_3}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là Excel .xlsx\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml.sheet\"); });",
+                  "pm.test(\"Tải về dạng đính kèm, đuôi .xlsx\", function () { const d = pm.response.headers.get(\"Content-Disposition\"); pm.expect(d).to.include(\"attachment\"); pm.expect(d).to.include(\".xlsx\"); });",
+                  "pm.test(\"Không cho lưu đệm dữ liệu riêng tư\", function () { pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp ZIP thật (xlsx luôn bắt đầu bằng PK) và không rỗng\", function () { pm.expect(pm.response.text().slice(0, 2)).to.eql(\"PK\"); pm.expect(pm.response.size().body).to.be.above(1000); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV31 Employer xuất báo cáo PDF chạy nền",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"report-pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 202\", function () { pm.response.to.have.status(202); });",
+                  "const j = pm.response.json();",
+                  "pm.test(\"Hàng đợi nhận việc: trạng thái Queued, đúng loại, mã tv-...\", function () { pm.expect(j.trang_thai).to.eql(\"Queued\"); pm.expect(j.loai).to.eql(\"report-pdf\"); pm.expect(j.ma_tac_vu).to.match(/^tv-[0-9a-f]{32}$/); pm.expect(j.ten_tep === null || j.ten_tep === undefined).to.eql(true); });",
+                  "pm.test(\"Có header Location trỏ tới tác vụ\", function () { pm.expect(pm.response.headers.get(\"Location\")).to.include(j.ma_tac_vu); });",
+                  "pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "pm.collectionVariables.set(\"ma_tv_4\", j.ma_tac_vu);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV32 Theo dõi tác vụ PDF đến khi xong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_4}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_4}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp chạy",
+                  "setTimeout(function () {}, 700);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"tv_lan\") || 0);",
+                  "if ((j.trang_thai === \"Queued\" || j.trang_thai === \"Running\") && lan < 20) { pm.collectionVariables.set(\"tv_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"tv_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"Tác vụ đã Done (không Failed, không kẹt)\", function () { pm.expect(j.trang_thai).to.eql(\"Done\"); });",
+                  "  pm.test(\"Có tên tệp đúng loại, dung lượng, giờ hoàn thành; không có lỗi\", function () { pm.expect(j.ten_tep).to.include(\"bao-cao-tong-hop\"); pm.expect(j.ten_tep).to.include(\".pdf\"); pm.expect(j.dung_luong).to.be.above(0); pm.expect(j.ngay_hoan_thanh).to.be.a(\"string\"); pm.expect(j.loi === null || j.loi === undefined).to.eql(true); });",
+                  "  pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV33 Employer tải báo cáo PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_4}}/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_4}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Content-Type là application/pdf\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/pdf\"); });",
+                  "pm.test(\"Đính kèm .pdf và không cho lưu đệm\", function () { pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\".pdf\"); pm.expect(pm.response.headers.get(\"Cache-Control\")).to.include(\"no-store\"); });",
+                  "pm.test(\"Là tệp PDF thật\", function () { pm.expect(pm.response.text().slice(0, 5)).to.eql(\"%PDF-\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV34 Admin xuất báo cáo PDF toàn hệ thống chạy nền",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loai\": \"report-pdf\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 202\", function () { pm.response.to.have.status(202); });",
+                  "pm.collectionVariables.set(\"ma_tv_ad\", pm.response.json().ma_tac_vu);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV35 Theo dõi tác vụ của Admin đến khi xong",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_ad}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_ad}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp chạy",
+                  "setTimeout(function () {}, 700);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"tv_lan\") || 0);",
+                  "if ((j.trang_thai === \"Queued\" || j.trang_thai === \"Running\") && lan < 20) { pm.collectionVariables.set(\"tv_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"tv_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"Tác vụ đã Done (không Failed, không kẹt)\", function () { pm.expect(j.trang_thai).to.eql(\"Done\"); });",
+                  "  pm.test(\"Có tên tệp đúng loại, dung lượng, giờ hoàn thành; không có lỗi\", function () { pm.expect(j.ten_tep).to.include(\"bao-cao-tong-hop\"); pm.expect(j.ten_tep).to.include(\".pdf\"); pm.expect(j.dung_luong).to.be.above(0); pm.expect(j.ngay_hoan_thanh).to.be.a(\"string\"); pm.expect(j.loi === null || j.loi === undefined).to.eql(true); });",
+                  "  pm.test(\"Không lộ mã người tạo\", function () { pm.expect(pm.response.text()).to.not.include(\"ma_nguoi\"); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV36 Employer xem tác vụ của Admin (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Export/jobs/{{ma_tv_ad}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Export",
+                "jobs",
+                "{{ma_tv_ad}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"JSON lỗi có status = 404\", function () { pm.expect(pm.response.json().status).to.eql(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV37 Nhật ký: Employer đã đưa 4 tác vụ vào hàng đợi",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Audit/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Audit",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50,\n  \"ma_nguoi_dung\": \"{{ma_nguoi_tv_e}}\",\n  \"hanh_dong\": \"export-async\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "const ct = items.map(function (x) { return JSON.parse(x.chi_tiet); });",
+                  "pm.test(\"Có đúng 4 dòng, đều là export-job và ghi đúng loại\", function () { pm.expect(total).to.eql(4); items.forEach(function (x) { pm.expect(x.doi_tuong).to.eql(\"export-job\"); }); pm.expect(ct.map(function (x) { return x.yeu_cau.loai; }).sort()).to.eql([\"applications-xlsx\",\"jobs-csv\",\"jobs-xlsx\",\"report-pdf\"]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV38 Nhật ký: Employer đã tải 4 tệp",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Audit/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Audit",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50,\n  \"ma_nguoi_dung\": \"{{ma_nguoi_tv_e}}\",\n  \"hanh_dong\": \"download-export\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Có đúng 4 dòng (lần bị chặn 401, 403, 404 không ghi)\", function () { pm.expect(total).to.eql(4); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV39 Dọn: Employer xoá tin 1",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_tv_1}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_tv_1}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV40 Dọn: Employer xoá tin 2",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_tv_2}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_tv_2}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV41 Dọn: Employer xoá công ty",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/{{ma_cong_ty_tv}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "{{ma_cong_ty_tv}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_tv_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV42 Dọn: Admin xoá tài khoản Employer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_tv_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_tv_e}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TV43 Dọn: Admin xoá tài khoản ứng viên",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_tv_a}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_tv_a}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
                 ]
               }
             }
