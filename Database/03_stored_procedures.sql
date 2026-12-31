@@ -1592,3 +1592,50 @@ BEGIN
     ORDER BY d.ngay_nop DESC, d.ma_don;
 END
 GO
+CREATE OR ALTER PROCEDURE dbo.usp_bao_cao_tong_quan
+    @ma_nguoi_tao VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT
+        (SELECT COUNT(*) FROM dbo.tin_tuyen_dung t
+          WHERE t.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS tong_tin,
+        (SELECT COUNT(*) FROM dbo.tin_tuyen_dung t
+          WHERE t.da_xoa = 0 AND t.trang_thai = 'Published' AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS tin_dang_dang,
+        (SELECT COUNT(*) FROM dbo.tin_tuyen_dung t
+          WHERE t.da_xoa = 0 AND t.trang_thai = 'Pending' AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS tin_cho_duyet,
+        (SELECT COUNT(*) FROM dbo.cong_ty c
+          WHERE c.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR c.ma_chu_so_huu = @ma_nguoi_tao)) AS tong_cong_ty,
+        (SELECT COUNT(DISTINCT d.ma_ung_vien) FROM dbo.don_ung_tuyen d
+          INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+          WHERE t.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS tong_ung_vien,
+        (SELECT COUNT(*) FROM dbo.don_ung_tuyen d
+          INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+          WHERE t.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS tong_don,
+        (SELECT COUNT(*) FROM dbo.don_ung_tuyen d
+          INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+          WHERE t.da_xoa = 0 AND d.trang_thai = 'Hired' AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS da_nhan_viec,
+        (SELECT COUNT(*) FROM dbo.phong_van p
+          INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = p.ma_don
+          INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+          WHERE t.da_xoa = 0 AND p.trang_thai = 'Scheduled' AND p.thoi_gian_hen >= SYSUTCDATETIME()
+            AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS phong_van_sap_toi,
+        (SELECT COUNT(*) FROM dbo.thu_moi_lam_viec o
+          INNER JOIN dbo.don_ung_tuyen d ON d.ma_don = o.ma_don
+          INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+          WHERE t.da_xoa = 0 AND o.trang_thai = 'Sent' AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)) AS offer_cho_phan_hoi;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_bao_cao_pipeline
+    @ma_nguoi_tao VARCHAR(50) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT d.trang_thai, COUNT(*) AS so_luong
+    FROM dbo.don_ung_tuyen d
+    INNER JOIN dbo.tin_tuyen_dung t ON t.ma_tin = d.ma_tin
+    WHERE t.da_xoa = 0 AND (@ma_nguoi_tao IS NULL OR t.ma_nguoi_tao = @ma_nguoi_tao)
+    GROUP BY d.trang_thai;
+END
+GO

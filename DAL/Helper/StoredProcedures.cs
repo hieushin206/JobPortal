@@ -89,4 +89,8 @@ public static class StoredProcedures
 
     public const string TinTuyenDungXuat = "usp_tin_tuyen_dung_xuat";
     public const string DonUngTuyenXuat = "usp_don_ung_tuyen_xuat";
+
+    // báo cáo
+    public const string BaoCaoTongQuan = "usp_bao_cao_tong_quan";
+    public const string BaoCaoPipeline = "usp_bao_cao_pipeline";
 }
