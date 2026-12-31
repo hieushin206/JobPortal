@@ -1,17 +1,18 @@
-﻿using API.Middleware;
+﻿using API;
+using API.Middleware;
 using API.Services;
 using BLL;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Serilog;
 using System.Text;
 using System.Text.Json;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.RateLimiting;
 // Logger tạm cho giai đoạn khởi động, trước khi đọc xong cấu hình
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 
@@ -70,6 +71,7 @@ try
     }
 
     builder.Services.AddBusinessLayer(config.GetConnectionString("DefaultConnection"));
+    builder.Services.AddHostedService<TacVuWorker>();
     var cauHinhJwt = new CauHinhJwt
     {
         Secret = builder.Configuration["Jwt:Secret"],
