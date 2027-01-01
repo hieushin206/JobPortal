@@ -26,6 +26,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IXuatDuLieuRepository, XuatDuLieuRepository>();
         services.AddScoped<IBaoCaoRepository, BaoCaoRepository>();
         services.AddScoped<IDanhMucRepository, DanhMucRepository>();
+        services.AddScoped<IThongBaoEmailRepository, ThongBaoEmailRepository>();
         return services;
     }
 }

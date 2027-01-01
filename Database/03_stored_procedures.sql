@@ -1694,3 +1694,38 @@ BEGIN
     ORDER BY COUNT(*) DESC, LTRIM(RTRIM(t.dia_diem));
 END
 GO
+CREATE OR ALTER PROCEDURE dbo.usp_thong_bao_lay_chua_gui_email
+    @so_luong INT = 20
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SELECT TOP (@so_luong)
+           tb.ma_thong_bao, tb.tieu_de, tb.noi_dung, tb.email_so_lan,
+           nd.email, nd.ho_ten
+    FROM dbo.thong_bao tb
+    INNER JOIN dbo.nguoi_dung nd ON nd.ma_nguoi_dung = tb.ma_nguoi_dung
+    WHERE tb.email_trang_thai = 'Pending'
+      AND tb.email_so_lan < 3
+      AND tb.ngay_tao >= DATEADD(HOUR, -24, SYSUTCDATETIME())
+      AND (tb.email_lan_cuoi IS NULL OR tb.email_lan_cuoi <= DATEADD(SECOND, -30, SYSUTCDATETIME()))
+      AND nd.da_xoa = 0 AND nd.dang_hoat_dong = 1
+    ORDER BY tb.ngay_tao;
+END
+GO
+
+CREATE OR ALTER PROCEDURE dbo.usp_thong_bao_danh_dau_email
+    @ma_thong_bao VARCHAR(50),
+    @trang_thai   VARCHAR(10),
+    @loi          NVARCHAR(200) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE dbo.thong_bao
+    SET email_trang_thai = @trang_thai,
+        email_so_lan     = email_so_lan + 1,
+        email_lan_cuoi   = SYSUTCDATETIME(),
+        email_loi        = @loi
+    WHERE ma_thong_bao = @ma_thong_bao;
+    SELECT @@ROWCOUNT AS so_dong;
+END
+GO

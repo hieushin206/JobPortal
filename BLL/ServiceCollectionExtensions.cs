@@ -36,6 +36,8 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<ICacheService, CacheService>();
         services.AddScoped<IDanhMucBusiness, DanhMucBusiness>();
         services.AddSingleton<ITacVuBusiness, TacVuBusiness>();
+        services.AddSingleton<IEmailService, EmailService>();
+        services.AddScoped<IThongBaoEmailBusiness, ThongBaoEmailBusiness>();
         return services;
     }
 }

@@ -255,3 +255,26 @@ GO
 
 PRINT N'JobPortal: tao luoc do xong (12 bang).';
 GO
+IF COL_LENGTH('dbo.thong_bao', 'email_trang_thai') IS NULL
+BEGIN
+    ALTER TABLE dbo.thong_bao ADD
+        email_trang_thai VARCHAR(10)   NULL,
+        email_so_lan     INT           NOT NULL CONSTRAINT DF_thong_bao_email_so_lan DEFAULT 0,
+        email_lan_cuoi   DATETIME2(3)  NULL,
+        email_loi        NVARCHAR(200) NULL;
+END
+GO
+UPDATE dbo.thong_bao SET email_trang_thai = 'Skipped' WHERE email_trang_thai IS NULL;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.default_constraints WHERE name = 'DF_thong_bao_email_trang_thai')
+    ALTER TABLE dbo.thong_bao ADD CONSTRAINT DF_thong_bao_email_trang_thai DEFAULT 'Pending' FOR email_trang_thai;
+GO
+IF EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('dbo.thong_bao') AND name = 'email_trang_thai' AND is_nullable = 1)
+    ALTER TABLE dbo.thong_bao ALTER COLUMN email_trang_thai VARCHAR(10) NOT NULL;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.check_constraints WHERE name = 'CK_thong_bao_email_trang_thai')
+    ALTER TABLE dbo.thong_bao ADD CONSTRAINT CK_thong_bao_email_trang_thai CHECK (email_trang_thai IN ('Pending','Sent','Failed','Skipped'));
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_thong_bao_email_cho' AND object_id = OBJECT_ID('dbo.thong_bao'))
+    CREATE INDEX ix_thong_bao_email_cho ON dbo.thong_bao (ngay_tao) WHERE email_trang_thai = 'Pending';
+GO

@@ -70,8 +70,12 @@ try
         builder.Services.AddDistributedMemoryCache();
     }
 
+    var cauHinhEmail = builder.Configuration.GetSection("Smtp").Get<CauHinhEmail>() ?? new CauHinhEmail();
+    builder.Services.AddSingleton(cauHinhEmail);
+
     builder.Services.AddBusinessLayer(config.GetConnectionString("DefaultConnection"));
     builder.Services.AddHostedService<TacVuWorker>();
+    builder.Services.AddHostedService<EmailWorker>();
     var cauHinhJwt = new CauHinhJwt
     {
         Secret = builder.Configuration["Jwt:Secret"],

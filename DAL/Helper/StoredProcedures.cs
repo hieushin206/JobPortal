@@ -99,4 +99,8 @@ public static class StoredProcedures
     // danh mục
     public const string DanhMucKyNang = "usp_danh_muc_ky_nang";
     public const string DanhMucDiaDiem = "usp_danh_muc_dia_diem";
+
+    // gửi email thông báo
+    public const string ThongBaoLayChuaGuiEmail = "usp_thong_bao_lay_chua_gui_email";
+    public const string ThongBaoDanhDauEmail = "usp_thong_bao_danh_dau_email";
 }

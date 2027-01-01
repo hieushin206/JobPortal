@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "1af92a0d-5840-46d3-8a5c-945292e9cb9c",
+    "_postman_id": "89a8a4ff-b603-4997-b529-db3b141ee50c",
     "name": "JobPortal",
     "description": "Bộ test API JobPortal. Chạy Collection Runner theo thứ tự các thư mục. Môi trường: Local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -18,6 +18,66 @@
     }
   ],
   "variable": [
+    {
+      "key": "token_em_e",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_em_e",
+      "value": ""
+    },
+    {
+      "key": "token_em_a",
+      "value": ""
+    },
+    {
+      "key": "ma_nguoi_em_a",
+      "value": ""
+    },
+    {
+      "key": "ma_cong_ty_em",
+      "value": ""
+    },
+    {
+      "key": "ma_tin_em",
+      "value": ""
+    },
+    {
+      "key": "ma_cv_em",
+      "value": ""
+    },
+    {
+      "key": "ma_don_em",
+      "value": ""
+    },
+    {
+      "key": "em_gio",
+      "value": ""
+    },
+    {
+      "key": "em_bat_dau",
+      "value": ""
+    },
+    {
+      "key": "em_han",
+      "value": ""
+    },
+    {
+      "key": "em_lan",
+      "value": ""
+    },
+    {
+      "key": "em_tb_a",
+      "value": ""
+    },
+    {
+      "key": "em_tb_e",
+      "value": ""
+    },
+    {
+      "key": "mailhog_url",
+      "value": "http://localhost:8025"
+    },
     {
       "key": "token_tv_e",
       "value": ""
@@ -45267,6 +45327,1441 @@
                 "api",
                 "Users",
                 "{{ma_nguoi_tv_a}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "24. Email thông báo (cần bật MailHog)",
+      "item": [
+        {
+          "name": "EM1 MailHog đang chạy (cổng 8025)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/messages?limit=1",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "messages"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "1"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200 (nếu không chạy được: bật MailHog rồi chạy lại thư mục này)\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"MailHog trả danh sách thư\", function () { const j = pm.response.json(); pm.expect(j.items).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM2 Đăng ký Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmeme{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmeme{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Employer\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Mốc thời gian cho cả thư mục (UTC): phỏng vấn sau 40 ngày, bắt đầu làm sau 60 ngày, hạn phản hồi offer sau 7 ngày",
+                  "if (!pm.collectionVariables.get('hau_to')) { pm.collectionVariables.set('hau_to', Date.now().toString().slice(-9)); }",
+                  "pm.collectionVariables.set('em_lan', 0);",
+                  "const g = new Date(); g.setUTCDate(g.getUTCDate() + 40); g.setUTCHours(2, 0, 0, 0);",
+                  "pm.collectionVariables.set('em_gio', g.toISOString());",
+                  "const b = new Date(); b.setUTCDate(b.getUTCDate() + 60); b.setUTCHours(0, 0, 0, 0);",
+                  "pm.collectionVariables.set('em_bat_dau', b.toISOString());",
+                  "pm.collectionVariables.set('em_han', new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM3 Đăng nhập Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmeme{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_em_e\", j.token); pm.collectionVariables.set(\"ma_nguoi_em_e\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM4 Employer tạo công ty",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/create-company",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "create-company"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_cong_ty\": \"Công ty Email thử\",\n  \"dia_chi\": \"Hà Nội\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cong_ty_em\", pm.response.json().ma_cong_ty);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM5 Employer tạo tin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/create-job",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "create-job"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_cong_ty\": \"{{ma_cong_ty_em}}\",\n  \"tieu_de\": \"Tin email {{hau_to}}\",\n  \"mo_ta\": \"Xây dựng Web API bằng ASP.NET Core\",\n  \"yeu_cau\": \"Biết C#, SQL Server\",\n  \"ky_nang\": \"C#,.NET,SQL Server\",\n  \"dia_diem\": \"Hà Nội\",\n  \"loai_hinh\": \"Full-time\",\n  \"luong_toi_thieu\": 15000000,\n  \"luong_toi_da\": 30000000,\n  \"han_nop\": \"{{han_nop}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_tin_em\", pm.response.json().ma_tin);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM6 Employer gửi duyệt",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_em}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_em}}",
+                "submit"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Pending\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Pending\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM7 Admin duyệt tin",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_em}}/approve",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_em}}",
+                "approve"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái là Published\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Published\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM8 Đăng ký ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Người Dùng Postman\",\n  \"email\": \"pmema{{hau_to}}@example.com\",\n  \"ten_dang_nhap\": \"pmema{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\",\n  \"vai_tro\": \"Applicant\",\n  \"so_dien_thoai\": \"0912345678\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM9 Đăng nhập ứng viên",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ten_dang_nhap\": \"pmema{{hau_to}}\",\n  \"mat_khau\": \"Abc12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const j = pm.response.json(); pm.collectionVariables.set(\"token_em_a\", j.token); pm.collectionVariables.set(\"ma_nguoi_em_a\", j.nguoi_dung.ma_nguoi_dung);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM10 Ứng viên lưu hồ sơ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "me"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ho_ten\": \"Email Thử\",\n  \"so_dien_thoai\": \"0912 345 678\",\n  \"dia_chi\": \"Hà Nội\",\n  \"tieu_de_ho_so\": \"Lập trình viên .NET\",\n  \"ky_nang\": \"C#, sql ,C#,, Docker\",\n  \"so_nam_kinh_nghiem\": 3,\n  \"dia_diem_mong_muon\": \"Hà Nội\",\n  \"luong_mong_muon\": 20000000,\n  \"gioi_thieu\": \"Ứng viên thử nghiệm\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM11 Ứng viên tải CV",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Applicant/resumes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Applicant",
+                "resumes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_a}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "tieu_de",
+                  "value": "CV email",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "cv-hop-le.pdf"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"ma_cv_em\", pm.response.json().ma_cv);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM12 Ứng viên nộp đơn (Employer nhận thông báo)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Application/apply",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Application",
+                "apply"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_tin\": \"{{ma_tin_em}}\",\n  \"ma_cv\": \"{{ma_cv_em}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Trạng thái đơn là Applied\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Applied\"); });",
+                  "pm.collectionVariables.set(\"ma_don_em\", pm.response.json().ma_don);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM13 Employer chuyển đơn sang Screening",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Application/{{ma_don_em}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Application",
+                "{{ma_don_em}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trang_thai\": \"Screening\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Trạng thái đơn là Screening\", function () { pm.expect(pm.response.json().trang_thai).to.eql(\"Screening\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM14 Employer đặt lịch phỏng vấn",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Interview/schedule",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Interview",
+                "schedule"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_don\": \"{{ma_don_em}}\",\n  \"thoi_gian_hen\": \"{{em_gio}}\",\n  \"thoi_luong_phut\": 60,\n  \"hinh_thuc\": \"Online\",\n  \"dia_diem\": \"https://meet.example.com/em\",\n  \"nguoi_phong_van\": \"Anh Minh\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM15 Employer gửi offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Offer/create",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Offer",
+                "create"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ma_don\": \"{{ma_don_em}}\",\n  \"muc_luong\": 25000000,\n  \"ngay_bat_dau\": \"{{em_bat_dau}}\",\n  \"han_phan_hoi\": \"{{em_han}}\",\n  \"ghi_chu\": \"Chào mừng bạn\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM16 Ứng viên tìm thông báo: đúng 3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Notification/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Notification",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Có đúng 3 thông báo\", function () { pm.expect(total).to.eql(3); pm.expect(items.length).to.eql(3); });",
+                  "pm.collectionVariables.set(\"em_tb_a\", JSON.stringify(items.map(function (x) { return { t: x.tieu_de, n: x.noi_dung }; })));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM17 Employer tìm thông báo: đúng 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/Notification/search",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Notification",
+                "search"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"page\": 1,\n  \"pageSize\": 50\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json(); const total = (body.TotalItems !== undefined) ? body.TotalItems : body.totalItems; const items = body.Data || body.data || [];",
+                  "pm.test(\"Có đúng 1 thông báo hồ sơ mới\", function () { pm.expect(total).to.eql(1); pm.expect(items.length).to.eql(1); pm.expect(items[0].loai).to.eql(\"application\"); });",
+                  "pm.collectionVariables.set(\"em_tb_e\", JSON.stringify(items.map(function (x) { return { t: x.tieu_de, n: x.noi_dung }; })));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM18 Chờ MailHog nhận đủ 3 thư của ứng viên",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/search?kind=to&query=pmema{{hau_to}}@example.com&limit=50",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "to"
+                },
+                {
+                  "key": "query",
+                  "value": "pmema{{hau_to}}@example.com"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp gửi thư",
+                  "setTimeout(function () {}, 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"em_lan\") || 0);",
+                  "if (j.total < 3 && lan < 25) { pm.collectionVariables.set(\"em_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"em_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"MailHog nhận đủ 3 thư gửi tới người này (nếu thiếu: kiểm tra Smtp:Host, Port 1025 và nhật ký API)\", function () { pm.expect(j.total).to.eql(3); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM19 Kiểm tra 3 thư của ứng viên",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/search?kind=to&query=pmema{{hau_to}}@example.com&limit=50",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "to"
+                },
+                {
+                  "key": "query",
+                  "value": "pmema{{hau_to}}@example.com"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function giaiMaDau(s) {",
+                  "  s = String(s || \"\").replace(/\\?=\\s+=\\?/g, \"?==?\");",
+                  "  return s.replace(/=\\?([^?]+)\\?([bBqQ])\\?([^?]*)\\?=/g, function (m, cs, kieu, nd) {",
+                  "    if (kieu.toUpperCase() === \"B\") { return decodeURIComponent(escape(atob(nd))); }",
+                  "    nd = nd.replace(/_/g, \" \").replace(/%/g, \"%25\").replace(/=([0-9A-Fa-f]{2})/g, \"%$1\");",
+                  "    return decodeURIComponent(nd);",
+                  "  }).replace(/\\r?\\n\\s*/g, \" \").trim();",
+                  "}",
+                  "function giaiMaThan(m) {",
+                  "  const kieu = String(((m.Content.Headers[\"Content-Transfer-Encoding\"] || [\"\"])[0])).toLowerCase().trim();",
+                  "  let b = m.Content.Body || \"\";",
+                  "  if (kieu === \"base64\") { return decodeURIComponent(escape(atob(b.replace(/\\s+/g, \"\")))); }",
+                  "  if (kieu === \"quoted-printable\") { b = b.replace(/=\\r?\\n/g, \"\").replace(/%/g, \"%25\").replace(/=([0-9A-Fa-f]{2})/g, \"%$1\"); return decodeURIComponent(b); }",
+                  "  return b;",
+                  "}",
+                  "function gon(s) { return String(s || \"\").replace(/\\s+/g, \" \").trim(); }",
+                  "const j = pm.response.json(); const thu = j.items || [];",
+                  "const dsTb = JSON.parse(pm.collectionVariables.get(\"em_tb_a\") || \"[]\");",
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Số thư bằng số thông báo trong ứng dụng (3)\", function () { pm.expect(thu.length).to.eql(3); pm.expect(dsTb.length).to.eql(3); });",
+                  "pm.test(\"Tiêu đề các thư trùng với tiêu đề các thông báo\", function () { const a = thu.map(function (m) { return giaiMaDau((m.Content.Headers.Subject || [\"\"])[0]); }).sort(); const b = dsTb.map(function (x) { return x.t; }).sort(); pm.expect(a).to.eql(b); });",
+                  "pm.test(\"Nội dung mỗi thông báo xuất hiện trong thân một thư\", function () { const than = thu.map(function (m) { return gon(giaiMaThan(m)); }); dsTb.forEach(function (x) { pm.expect(than.some(function (t) { return t.indexOf(gon(x.n)) >= 0; }), x.n).to.eql(true); }); });",
+                  "pm.test(\"Thân thư có lời chào và chữ ký, ghi rõ là email tự động\", function () { thu.forEach(function (m) { const t = gon(giaiMaThan(m)); pm.expect(t).to.include(\"Xin chào \"); pm.expect(t).to.include(\"JobPortal\"); pm.expect(t).to.include(\"email tự động\"); }); });",
+                  "pm.test(\"Người gửi là địa chỉ cấu hình (no-reply@jobportal.local)\", function () { thu.forEach(function (m) { pm.expect(String((m.Content.Headers.From || [\"\"])[0]).toLowerCase()).to.include(\"no-reply@jobportal.local\"); }); });",
+                  "pm.test(\"Mỗi thư chỉ có đúng một người nhận là người này\", function () { thu.forEach(function (m) { pm.expect(m.To.length).to.eql(1); pm.expect(String((m.Content.Headers.To || [\"\"])[0]).toLowerCase()).to.include((\"pmema\" + pm.collectionVariables.get(\"hau_to\") + \"@example.com\").toLowerCase()); }); });",
+                  "pm.test(\"Thư là văn bản thuần, mã hoá UTF-8\", function () { thu.forEach(function (m) { const k = String((m.Content.Headers[\"Content-Type\"] || [\"\"])[0]).toLowerCase(); pm.expect(k).to.include(\"text/plain\"); pm.expect(k).to.include(\"utf-8\"); }); });",
+                  "pm.test(\"Không lộ thông tin nội bộ trong thư\", function () { thu.forEach(function (m) { const t = giaiMaThan(m); pm.expect(t).to.not.include(\"ma_nguoi_dung\"); pm.expect(t).to.not.include(\"mat_khau\"); pm.expect(t).to.not.include(\"Bearer \"); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM20 Chờ MailHog nhận đủ 1 thư của Employer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/search?kind=to&query=pmeme{{hau_to}}@example.com&limit=50",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "to"
+                },
+                {
+                  "key": "query",
+                  "value": "pmeme{{hau_to}}@example.com"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ một chút để tác vụ nền kịp gửi thư",
+                  "setTimeout(function () {}, 1000);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json(); const lan = Number(pm.collectionVariables.get(\"em_lan\") || 0);",
+                  "if (j.total < 1 && lan < 25) { pm.collectionVariables.set(\"em_lan\", lan + 1); postman.setNextRequest(pm.info.requestName); }",
+                  "else {",
+                  "  pm.collectionVariables.set(\"em_lan\", 0);",
+                  "  pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "  pm.test(\"MailHog nhận đủ 1 thư gửi tới người này (nếu thiếu: kiểm tra Smtp:Host, Port 1025 và nhật ký API)\", function () { pm.expect(j.total).to.eql(1); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM21 Kiểm tra thư của Employer",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/search?kind=to&query=pmeme{{hau_to}}@example.com&limit=50",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "to"
+                },
+                {
+                  "key": "query",
+                  "value": "pmeme{{hau_to}}@example.com"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function giaiMaDau(s) {",
+                  "  s = String(s || \"\").replace(/\\?=\\s+=\\?/g, \"?==?\");",
+                  "  return s.replace(/=\\?([^?]+)\\?([bBqQ])\\?([^?]*)\\?=/g, function (m, cs, kieu, nd) {",
+                  "    if (kieu.toUpperCase() === \"B\") { return decodeURIComponent(escape(atob(nd))); }",
+                  "    nd = nd.replace(/_/g, \" \").replace(/%/g, \"%25\").replace(/=([0-9A-Fa-f]{2})/g, \"%$1\");",
+                  "    return decodeURIComponent(nd);",
+                  "  }).replace(/\\r?\\n\\s*/g, \" \").trim();",
+                  "}",
+                  "function giaiMaThan(m) {",
+                  "  const kieu = String(((m.Content.Headers[\"Content-Transfer-Encoding\"] || [\"\"])[0])).toLowerCase().trim();",
+                  "  let b = m.Content.Body || \"\";",
+                  "  if (kieu === \"base64\") { return decodeURIComponent(escape(atob(b.replace(/\\s+/g, \"\")))); }",
+                  "  if (kieu === \"quoted-printable\") { b = b.replace(/=\\r?\\n/g, \"\").replace(/%/g, \"%25\").replace(/=([0-9A-Fa-f]{2})/g, \"%$1\"); return decodeURIComponent(b); }",
+                  "  return b;",
+                  "}",
+                  "function gon(s) { return String(s || \"\").replace(/\\s+/g, \" \").trim(); }",
+                  "const j = pm.response.json(); const thu = j.items || [];",
+                  "const dsTb = JSON.parse(pm.collectionVariables.get(\"em_tb_e\") || \"[]\");",
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Số thư bằng số thông báo trong ứng dụng (1)\", function () { pm.expect(thu.length).to.eql(1); pm.expect(dsTb.length).to.eql(1); });",
+                  "pm.test(\"Tiêu đề các thư trùng với tiêu đề các thông báo\", function () { const a = thu.map(function (m) { return giaiMaDau((m.Content.Headers.Subject || [\"\"])[0]); }).sort(); const b = dsTb.map(function (x) { return x.t; }).sort(); pm.expect(a).to.eql(b); });",
+                  "pm.test(\"Nội dung mỗi thông báo xuất hiện trong thân một thư\", function () { const than = thu.map(function (m) { return gon(giaiMaThan(m)); }); dsTb.forEach(function (x) { pm.expect(than.some(function (t) { return t.indexOf(gon(x.n)) >= 0; }), x.n).to.eql(true); }); });",
+                  "pm.test(\"Thân thư có lời chào và chữ ký, ghi rõ là email tự động\", function () { thu.forEach(function (m) { const t = gon(giaiMaThan(m)); pm.expect(t).to.include(\"Xin chào \"); pm.expect(t).to.include(\"JobPortal\"); pm.expect(t).to.include(\"email tự động\"); }); });",
+                  "pm.test(\"Người gửi là địa chỉ cấu hình (no-reply@jobportal.local)\", function () { thu.forEach(function (m) { pm.expect(String((m.Content.Headers.From || [\"\"])[0]).toLowerCase()).to.include(\"no-reply@jobportal.local\"); }); });",
+                  "pm.test(\"Mỗi thư chỉ có đúng một người nhận là người này\", function () { thu.forEach(function (m) { pm.expect(m.To.length).to.eql(1); pm.expect(String((m.Content.Headers.To || [\"\"])[0]).toLowerCase()).to.include((\"pmeme\" + pm.collectionVariables.get(\"hau_to\") + \"@example.com\").toLowerCase()); }); });",
+                  "pm.test(\"Thư là văn bản thuần, mã hoá UTF-8\", function () { thu.forEach(function (m) { const k = String((m.Content.Headers[\"Content-Type\"] || [\"\"])[0]).toLowerCase(); pm.expect(k).to.include(\"text/plain\"); pm.expect(k).to.include(\"utf-8\"); }); });",
+                  "pm.test(\"Không lộ thông tin nội bộ trong thư\", function () { thu.forEach(function (m) { const t = giaiMaThan(m); pm.expect(t).to.not.include(\"ma_nguoi_dung\"); pm.expect(t).to.not.include(\"mat_khau\"); pm.expect(t).to.not.include(\"Bearer \"); }); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM22 Chờ hơn một chu kỳ: ứng viên vẫn đúng 3 thư (không gửi trùng)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/search?kind=to&query=pmema{{hau_to}}@example.com&limit=50",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "to"
+                },
+                {
+                  "key": "query",
+                  "value": "pmema{{hau_to}}@example.com"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Chờ hơn một chu kỳ quét (5 giây) để chắc chắn không có thư gửi trùng",
+                  "setTimeout(function () {}, 6500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Vẫn đúng 3 thư, mỗi thông báo chỉ gửi một lần\", function () { pm.expect(pm.response.json().total).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM23 Địa chỉ chưa từng nhận thông báo: 0 thư",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mailhog_url}}/api/v2/search?kind=to&query=khong-ton-tai-{{hau_to}}@example.com&limit=50",
+              "host": [
+                "{{mailhog_url}}"
+              ],
+              "path": [
+                "api",
+                "v2",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "kind",
+                  "value": "to"
+                },
+                {
+                  "key": "query",
+                  "value": "khong-ton-tai-{{hau_to}}@example.com"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Không có thư nào\", function () { pm.expect(pm.response.json().total).to.eql(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM24 Ứng viên vẫn xem được thông báo trong ứng dụng (email không thay thế)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Notification/unread-count",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Notification",
+                "unread-count"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_a}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Vẫn 3 thông báo chưa đọc\", function () { pm.expect(pm.response.json().so_chua_doc).to.eql(3); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM25 Dọn: Employer xoá tin thử",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Job/{{ma_tin_em}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Job",
+                "{{ma_tin_em}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM26 Dọn: Employer xoá công ty thử",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Company/{{ma_cong_ty_em}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Company",
+                "{{ma_cong_ty_em}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_em_e}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM27 Dọn: Admin xoá tài khoản Employer thử",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_em_e}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_em_e}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Mã trạng thái là 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EM28 Dọn: Admin xoá tài khoản ứng viên thử",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/Users/{{ma_nguoi_em_a}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "Users",
+                "{{ma_nguoi_em_a}}"
               ]
             },
             "auth": {
